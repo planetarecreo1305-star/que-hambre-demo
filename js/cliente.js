@@ -77,7 +77,8 @@ async function inicio(app) {
     onchange: (e) => { location.hash = '#explorar?q=' + encodeURIComponent(e.target.value) + '&max=2000'; } });
   const promos = c.platos.filter((p) => libre(p) && vigente(p) < p.precio);
   app.append(
-    h('div', { class: 'entre' }, marca(), h('span', { class: 'fila sub' }, icono('pin', 16), 'Chone')),
+    h('div', { class: 'entre' }, marca(), h('strong', { class: 'sub' }, 'Chone')),
+    h('p', { class: 'sub entrega' }, `ENTREGAR EN · ${perfil().direccion || 'Mi domicilio'}`),
     h('h1', {}, '¿Qué te apetece hoy?'), h('br'), buscar, h('br'), h('br'),
     h('div', { class: 'chips' }, categorias.map((cat) => h('a', { class: 'btn chip', href: '#explorar?c=' + encodeURIComponent(cat) + '&max=2000' }, cat))),
     h('a', { class: 'btn ancho-total banner', href: '#premios', style: 'display:block' },

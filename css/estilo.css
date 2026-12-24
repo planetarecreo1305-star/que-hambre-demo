@@ -85,6 +85,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--mora
 @keyframes brillo{to{background-position:-200% 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .btn.atras{background:var(--suave);color:var(--morado)}
-.marca img{border-radius:10px}
+.marca img{display:block;width:auto;height:44px}
+.entrega{margin:6px 0 14px}
 .logo{display:block;margin:8px auto 12px;height:auto}
 .banner small,.banner h2{color:#F7D046}

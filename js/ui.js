@@ -27,7 +27,7 @@ export function icono(nombre, tam = 24) {
   return s;
 }
 
-export const marca = () => h('span', { class: 'marca' }, h('img', { src: 'img/icono.png', alt: '', width: 40, height: 40 }), 'qué hambre!');
+export const marca = () => h('span', { class: 'marca' }, h('img', { src: 'img/letrero.png', alt: 'qué hambre!', width: 187, height: 44 }));
 
 export const dinero = (c) => '$' + (c / 100).toFixed(2);
 
