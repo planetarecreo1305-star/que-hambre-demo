@@ -1,7 +1,8 @@
 import { api } from './api.js';
-import { interpretar, saludo, coincide } from './chat.js';
+import { interpretar, saludo, coincide, mezclar } from './chat.js';
 import { pintar } from './qr.js';
 import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia, cifra, logo } from './ui.js';
+import { dibujo, ordenar } from './iconos.js';
 
 const raiz = document.getElementById('app');
 const leer = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
@@ -71,7 +72,7 @@ function chat(app) {
 // ---------- Catálogo ----------
 async function inicio(app) {
   const c = await traerCatalogo();
-  const categorias = [...new Set(c.platos.map((p) => p.categoria))];
+  const categorias = ordenar(new Set(c.platos.map((p) => p.categoria)));
   const buscar = h('input', { type: 'search', 'aria-label': 'Buscar platos o restaurantes', placeholder: 'Buscar platos o restaurantes',
     onchange: (e) => { location.hash = '#explorar?q=' + encodeURIComponent(e.target.value) + '&max=2000'; } });
   const promos = c.platos.filter((p) => libre(p) && vigente(p) < p.precio);
@@ -79,12 +80,12 @@ async function inicio(app) {
     h('div', { class: 'fila' }, marca()),
     h('p', { class: 'sub entrega' }, `ENTREGAR EN CHONE · ${perfil().direccion || 'Mi domicilio'}`),
     h('h1', {}, '¿Qué te apetece hoy?'), h('br'), buscar, h('br'), h('br'),
-    h('div', { class: 'chips' }, categorias.map((cat) => h('a', { class: 'btn chip', href: '#explorar?c=' + encodeURIComponent(cat) + '&max=2000' }, cat))),
+    h('nav', { class: 'comidas', 'aria-label': 'Categorías' }, categorias.map((cat) => h('a', { class: 'btn comida', href: '#explorar?c=' + encodeURIComponent(cat) + '&max=2000' }, dibujo(cat), h('span', {}, cat)))),
     h('a', { class: 'btn ancho-total banner', href: '#premios', style: 'display:block' },
       h('small', {}, 'HAMBRE CLUB'), h('h2', { style: 'margin:4px 0' }, 'La sexta tiene premio.'), h('span', {}, '5 compras en tu restaurante favorito')),
     promos.length ? h('div', {}, h('h2', {}, 'Ofertas de hoy'), h('div', { class: 'pila' }, promos.map(filaPlato))) : '',
     h('h2', {}, 'Populares en Chone'),
-    h('div', { class: 'rejilla' }, c.platos.filter(libre).slice(0, 6).map((p) =>
+    h('div', { class: 'rejilla' }, mezclar(c.platos.filter(libre)).slice(0, 6).map((p) =>
       h('a', { class: 'btn plato vert', href: '#plato/' + p.id }, foto(p, 'foto'), h('h3', {}, p.nombre), h('span', { class: 'sub local' }, logo(p.restauranteId, p.restaurante, 'chico'), p.restaurante), precio(p)))),
     h('h2', {}, 'Restaurantes'),
     h('div', { class: 'pila' }, c.restaurantes.map((r) => h('a', { class: 'btn plato entre', href: '#explorar?q=' + encodeURIComponent(r.nombre) + '&max=2000' },
@@ -102,25 +103,37 @@ async function explorar(app, params) {
   const pintarLista = () => {
     const r = c.platos.filter((p) => coincide(p, filtro.texto)
       && (!filtro.categoria || p.categoria === filtro.categoria)
-      && vigente(p) + (filtro.conEnvio ? c.envio : 0) <= filtro.maximo)
-      .sort((a, b) => libre(b) - libre(a) || vigente(a) - vigente(b));
+      && vigente(p) + (filtro.conEnvio ? c.envio : 0) <= filtro.maximo);
+    const mezcla = [...mezclar(r.filter(libre)), ...mezclar(r.filter((p) => !libre(p)))];
     tope.replaceChildren(cifra(filtro.maximo));
     cuenta.textContent = r.length === 1 ? '1 opción' : `${r.length} opciones`;
-    lista.replaceChildren(...(r.length ? r.map(fila) : [vacio('Nada con ese presupuesto. Sube el máximo o cambia la búsqueda.')]));
+    lista.replaceChildren(...(r.length ? mezcla.map(fila) : [vacio('Nada con ese presupuesto. Sube el máximo o cambia la búsqueda.')]));
   };
   const modo = (conEnvio, texto) => h('button', { type: 'button', 'aria-pressed': String(filtro.conEnvio === conEnvio), onclick: (e) => {
     filtro.conEnvio = conEnvio;
     [...e.currentTarget.parentNode.children].forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
     pintarLista();
   } }, texto);
+  // Iconos de categoría: un toque filtra, otro toque en el mismo quita el filtro.
+  const elegir = (cat) => {
+    filtro.categoria = filtro.categoria === cat ? '' : cat;
+    [...comidas.children].forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === filtro.categoria)));
+    pintarLista();
+  };
+  const comidas = h('div', { class: 'comidas', role: 'group', 'aria-label': 'Categorías' }, ordenar(new Set(c.platos.map((p) => p.categoria))).map((cat) =>
+    h('button', { type: 'button', class: 'comida', 'data-cat': cat, 'aria-pressed': String(filtro.categoria === cat), onclick: () => elegir(cat) }, dibujo(cat), h('span', {}, cat))));
   app.append(cabecera('Explorar', '#inicio'), h('br'),
     h('input', { type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar platos o restaurantes', value: filtro.texto, oninput: (e) => { filtro.texto = e.target.value; pintarLista(); } }),
+    comidas,
     h('div', { class: 'carta pila presupuesto', style: 'margin:12px 0' },
       h('div', { class: 'entre' }, h('span', {}, 'Presupuesto máximo'), tope),
       h('input', { type: 'range', min: 200, max: 2000, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); despues(); } }),
       h('div', { class: 'segmento deslizante' }, modo(false, 'Solo plato'), modo(true, 'Con envío'))),
     cuenta, h('br'), lista);
   pintarLista();
+  // La categoría elegida queda a la vista, sin mover la página hacia abajo.
+  const activa = comidas.querySelector('[aria-pressed=true]');
+  if (activa) requestAnimationFrame(() => { comidas.scrollLeft = activa.offsetLeft - comidas.offsetLeft - 120; });
 }
 
 async function detalle(app, id) {
