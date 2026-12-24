@@ -329,13 +329,21 @@ async function premios(app) {
 }
 
 // ---------- Rutas ----------
+// Qué tan "adentro" está cada pantalla: decide desde qué lado entra.
+const HONDO = { plato: 1, carrito: 2, pedido: 2 };
+let hondoAntes = 0;
+
 async function ruta() {
   detener?.(); detener = null;
   const [camino, consulta] = location.hash.slice(1).split('?');
   const [vista, id, extra] = camino.split('/');
   const actual = vista || (perfil().nombre ? 'inicio' : 'chat');
   const vistas = { chat, inicio, explorar: (c) => explorar(c, new URLSearchParams(consulta)), plato: (c) => detalle(c, id), carrito: carritoVista, pedido: (c) => seguimiento(c, id, extra), pedidos, premios };
-  const caja = h('div');
+  const hondo = HONDO[actual] || 0;
+  // El chat tiene una barra fija: solo se funde, sin desplazarse.
+  const lado = actual === 'chat' ? ' quieta' : hondo > hondoAntes ? ' adentro' : hondo < hondoAntes ? ' atras-nav' : '';
+  hondoAntes = hondo;
+  const caja = h('div', { class: 'entra' + lado });
   raiz.replaceChildren(caja, h('div', { class: 'cargando' }, esqueleto()));
   document.querySelector('.barra')?.remove();
   document.querySelector('.flotante')?.remove();
@@ -347,6 +355,8 @@ async function ruta() {
   }
   scrollTo(0, 0);
   try { await (vistas[actual] || inicio)(caja); } catch (e) { caja.append(vacio(e.message, h('button', { type: 'button', onclick: ruta }, 'Reintentar'))); }
+  // Solo la primera vez: las actualizaciones automáticas no deben volver a animarse.
+  setTimeout(() => caja.classList.remove('entra'), 900);
 }
 addEventListener('hashchange', ruta);
 ruta();

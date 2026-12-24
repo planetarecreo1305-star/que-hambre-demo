@@ -108,3 +108,6 @@ export const ESTADOS = {
   rechazado: 'No disponible', cancelado: 'Cancelado'
 };
 export const insignia = (estado) => h('span', { class: 'estado' + (estado === 'entregado' ? ' ok' : ['rechazado', 'cancelado'].includes(estado) ? ' mal' : '') }, ESTADOS[estado]);
+
+// iPhone solo aplica el estado "presionado" si hay un escucha de toque.
+if (typeof addEventListener === 'function') addEventListener('touchstart', () => {}, { passive: true });

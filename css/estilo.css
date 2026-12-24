@@ -95,3 +95,52 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--mora
 .total-final p{margin:0;font-size:.95rem;font-weight:600;letter-spacing:.02em;opacity:.65}
 .total-final strong{display:block;font-size:4rem;line-height:1.1;font-weight:700;letter-spacing:-.035em;font-variant-numeric:tabular-nums;margin:4px 0}
 .total-final small{display:block;font-size:.85rem;opacity:.6}
+
+/* ---------- Movimiento: responde al tocar, entra y sale por el mismo camino ---------- */
+:root{--resorte:cubic-bezier(.32,.72,0,1);--rebote:cubic-bezier(.34,1.45,.5,1)}
+button,.btn{transition:transform .45s var(--rebote),opacity .2s,background .25s,box-shadow .25s,color .25s}
+button:active,.btn:active{transform:scale(.95);transition-duration:.09s;transition-timing-function:ease-out;opacity:.9}
+button:disabled:active{transform:none}
+.plato:active{box-shadow:0 1px 3px rgba(33,21,54,.08)}
+.plato .foto,.plato .mini{transition:transform .5s var(--resorte)}
+.plato:active .foto,.plato:active .mini{transform:scale(1.04)}
+input,textarea,select{transition:border-color .2s,box-shadow .25s var(--resorte)}
+input:not([type=range]):not([type=checkbox]):focus,textarea:focus{border-color:var(--morado);box-shadow:0 0 0 4px rgba(113,60,197,.14);outline:0}
+
+/* Pantallas: hacia dentro entra por la derecha, al volver por la izquierda */
+.entra:not(:empty){animation:aparece .45s var(--resorte) backwards}
+.entra.adentro:not(:empty){animation-name:desde-derecha}
+.entra.atras-nav:not(:empty){animation-name:desde-izquierda}
+.entra.quieta:not(:empty){animation-name:fundido}
+.entra .pila>*,.entra .rejilla>*,.entra .chips>*{animation:aparece .5s var(--resorte) backwards}
+.entra :is(.pila,.rejilla,.chips)>:nth-child(2){animation-delay:.04s}
+.entra :is(.pila,.rejilla,.chips)>:nth-child(3){animation-delay:.08s}
+.entra :is(.pila,.rejilla,.chips)>:nth-child(4){animation-delay:.12s}
+.entra :is(.pila,.rejilla,.chips)>:nth-child(n+5){animation-delay:.16s}
+
+.barra svg{transition:transform .4s var(--rebote)}
+.barra a:active svg{transform:scale(.82);transition-duration:.09s}
+.barra a[aria-current=page] svg{animation:brinco .45s var(--rebote)}
+.presupuesto .segmento{position:relative}
+.presupuesto .segmento::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:10px;background:var(--sup);box-shadow:var(--sombra);transition:transform .4s var(--resorte)}
+.presupuesto .segmento:has(button:last-child[aria-pressed=true])::before{transform:translateX(100%)}
+.presupuesto .segmento button{position:relative}
+.presupuesto .segmento button[aria-pressed=true]{background:transparent;box-shadow:none}
+.total-final strong{animation:brota .6s var(--resorte) backwards}
+.flotante{animation:sube .45s var(--resorte) backwards}
+.hoja{animation:desde-abajo .45s var(--resorte)}
+.velo{animation:fundido .3s ease-out}
+.aviso{animation:desde-arriba .45s var(--resorte)}
+.burbuja{animation:brota .4s var(--resorte);transform-origin:left bottom}
+.burbuja.mia{transform-origin:right bottom}
+.estrellas button[aria-pressed=true] svg{animation:brinco .4s var(--rebote)}
+
+@keyframes aparece{from{opacity:0;transform:translateY(14px)}}
+@keyframes desde-derecha{from{opacity:0;transform:translateX(36px)}}
+@keyframes desde-izquierda{from{opacity:0;transform:translateX(-36px)}}
+@keyframes desde-abajo{from{transform:translateY(100%)}}
+@keyframes desde-arriba{from{opacity:0;transform:translateY(-24px) scale(.96)}}
+@keyframes fundido{from{opacity:0}}
+@keyframes brota{from{opacity:0;transform:scale(.9);filter:blur(6px)}}
+@keyframes brinco{45%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
