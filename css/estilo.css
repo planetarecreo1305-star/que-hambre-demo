@@ -182,4 +182,30 @@ a.plato{padding:12px;border:.5px solid rgba(60,60,67,.08)}
 .banner{padding:20px;border-radius:24px}
 .barra{background:rgba(249,249,251,.8);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid rgba(60,60,67,.24)}
 @media (prefers-reduced-transparency:reduce){.barra{background:var(--sup);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Distribución tipo app de pedidos: portadas grandes, buscador redondo y barra flotante */
+main{padding-bottom:calc(116px + env(safe-area-inset-bottom))}
+input[type=search]{border-radius:99px;min-height:54px;font-size:1.0625rem;background-position:17px 50%;padding-left:46px}
+.locales{gap:26px}
+.local-grande{position:relative}
+a.local-enlace{display:block;width:100%;padding:0;background:none;color:var(--texto);text-align:left;text-decoration:none;min-height:0}
+.portada{display:block;position:relative;border-radius:18px;overflow:hidden;margin-bottom:10px}
+.portada .foto{display:block;aspect-ratio:2/1;border-radius:0;margin:0}
+.local-enlace .local{align-items:center;gap:12px;padding-right:44px}
+.local-enlace .logo-local{flex-basis:44px;width:44px;height:44px;border-radius:13px}
+.local-enlace h3{font-size:1.1875rem}
+.local-enlace .sub{display:block;font-weight:400}
+.oferta{position:absolute;top:12px;left:12px;background:#d9251d;color:#fff;font-size:.8125rem;font-weight:700;padding:5px 10px;border-radius:8px}
+.cerrado .portada .foto{filter:saturate(.6)}
+.velo-cerrado{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(18,12,28,.52);color:#fff;font-size:1.25rem;font-weight:600}
+.cerrado h3,.cerrado .logo-local{opacity:.65}
+button.corazon{position:absolute;right:-8px;bottom:0;width:44px;height:44px;min-height:44px;padding:10px;background:none;color:var(--gris)}
+button.corazon[aria-pressed=true]{color:#e0245e}
+button.corazon[aria-pressed=true] svg{fill:currentColor;animation:brinco .4s var(--rebote)}
+.resultados{min-height:44px;margin:8px 0}
+.resultados .sub{font-size:1.0625rem;color:var(--texto);font-weight:600}
+button.restablecer{background:rgba(118,118,128,.14);color:var(--texto);border-radius:99px;min-height:44px;padding:8px 18px}
+.barra{left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:452px;margin:0 auto;border:.5px solid rgba(60,60,67,.18);border-radius:99px;padding:5px;gap:2px;box-shadow:0 10px 30px rgba(20,10,35,.16)}
+.barra a{border-radius:99px;min-height:54px}
+.barra a[aria-current=page]{background:rgba(113,60,197,.12)}
+.flotante{bottom:calc(86px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}

@@ -70,6 +70,27 @@ function chat(app) {
 }
 
 // ---------- Catálogo ----------
+// Tarjeta grande de restaurante: foto de portada, nombre, envío y corazón para guardarlo.
+const PORTADAS = { r7: 'nami', r15: 'maison', r16: 'brasa', r17: 'forno', r18: 'tierra', r19: 'marea', r20: 'agave' };
+const favoritos = () => leer('qh_favoritos', []);
+function tarjetaLocal(r, c) {
+  const platos = c.platos.filter((p) => p.restauranteId === r.id);
+  const portada = PORTADAS[r.id] ? { nombre: r.nombre, foto: `img/${PORTADAS[r.id]}-portada.jpg` } : platos.find((p) => p.foto) || { nombre: r.nombre };
+  const corazon = h('button', { type: 'button', class: 'corazon', 'aria-label': 'Favorito: ' + r.nombre, 'aria-pressed': String(favoritos().includes(r.id)), onclick: () => {
+    const era = favoritos().includes(r.id);
+    guardar('qh_favoritos', era ? favoritos().filter((x) => x !== r.id) : [...favoritos(), r.id]);
+    corazon.setAttribute('aria-pressed', String(!era));
+  } }, icono('corazon', 24));
+  return h('article', { class: 'local-grande' + (r.abierto ? '' : ' cerrado') },
+    h('a', { class: 'btn local-enlace', href: '#explorar?q=' + encodeURIComponent(r.nombre) + '&max=2000' },
+      h('span', { class: 'portada' }, foto(portada, 'foto'),
+        platos.some((p) => libre(p) && vigente(p) < p.precio) ? h('span', { class: 'oferta' }, 'En oferta') : '',
+        r.abierto ? '' : h('span', { class: 'velo-cerrado' }, 'Cerrado')),
+      h('span', { class: 'local' }, logo(r.id, r.nombre), h('span', { class: 'crece' }, h('h3', {}, r.nombre),
+        h('span', { class: 'sub' }, r.abierto ? `Envío ${dinero(c.envio)} · Desde ${dinero(Math.min(...platos.map(vigente)))} · ${r.horario}` : `Cerrado · Atiende ${r.horario}`)))),
+    corazon);
+}
+
 async function inicio(app) {
   const c = await traerCatalogo();
   const categorias = ordenar(new Set(c.platos.map((p) => p.categoria)));
@@ -88,8 +109,7 @@ async function inicio(app) {
     h('div', { class: 'rejilla' }, mezclar(c.platos.filter(libre)).slice(0, 6).map((p) =>
       h('a', { class: 'btn plato vert', href: '#plato/' + p.id }, foto(p, 'foto'), h('h3', {}, p.nombre), h('span', { class: 'sub local' }, logo(p.restauranteId, p.restaurante, 'chico'), p.restaurante), precio(p)))),
     h('h2', {}, 'Restaurantes'),
-    h('div', { class: 'pila' }, c.restaurantes.map((r) => h('a', { class: 'btn plato entre', href: '#explorar?q=' + encodeURIComponent(r.nombre) + '&max=2000' },
-      logo(r.id, r.nombre), h('span', { class: 'crece' }, h('h3', {}, r.nombre), h('span', { class: 'sub' }, r.horario), h('br'), h('span', { class: 'precio' }, `Desde ${dinero(Math.min(...c.platos.filter((p) => p.restauranteId === r.id).map(vigente)))}`)), h('span', { class: 'estado ' + (r.abierto ? 'ok' : 'mal') }, r.abierto ? 'Abierto' : 'Cerrado')))));
+    h('div', { class: 'pila locales' }, [...c.restaurantes].sort((a, b) => b.abierto - a.abierto || favoritos().includes(b.id) - favoritos().includes(a.id)).map((r) => tarjetaLocal(r, c))));
 }
 
 async function explorar(app, params) {
@@ -107,8 +127,16 @@ async function explorar(app, params) {
     const mezcla = [...mezclar(r.filter(libre)), ...mezclar(r.filter((p) => !libre(p)))];
     tope.replaceChildren(cifra(filtro.maximo));
     cuenta.textContent = r.length === 1 ? '1 opción' : `${r.length} opciones`;
+    limpiar.hidden = !(filtro.texto || filtro.categoria || filtro.conEnvio || filtro.maximo < 2000);
     lista.replaceChildren(...(r.length ? mezcla.map(fila) : [vacio('Nada con ese presupuesto. Sube el máximo o cambia la búsqueda.')]));
   };
+  const limpiar = h('button', { type: 'button', class: 'restablecer', hidden: true, onclick: () => {
+    Object.assign(filtro, { texto: '', categoria: '', maximo: 2000, conEnvio: false });
+    buscador.value = ''; rango.value = 2000;
+    [...comidas.children].forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    [...segmento.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === 0)));
+    pintarLista();
+  } }, 'Restablecer');
   const modo = (conEnvio, texto) => h('button', { type: 'button', 'aria-pressed': String(filtro.conEnvio === conEnvio), onclick: (e) => {
     filtro.conEnvio = conEnvio;
     [...e.currentTarget.parentNode.children].forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
@@ -122,14 +150,16 @@ async function explorar(app, params) {
   };
   const comidas = h('div', { class: 'comidas', role: 'group', 'aria-label': 'Categorías' }, ordenar(new Set(c.platos.map((p) => p.categoria))).map((cat) =>
     h('button', { type: 'button', class: 'comida', 'data-cat': cat, 'aria-pressed': String(filtro.categoria === cat), onclick: () => elegir(cat) }, dibujo(cat), h('span', {}, cat))));
+  const buscador = h('input', { type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar platos o restaurantes', value: filtro.texto, oninput: (e) => { filtro.texto = e.target.value; pintarLista(); } });
+  const rango = h('input', { type: 'range', min: 200, max: 2000, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); despues(); } });
+  const segmento = h('div', { class: 'segmento deslizante' }, modo(false, 'Solo plato'), modo(true, 'Con envío'));
   app.append(cabecera('Explorar', '#inicio'), h('br'),
-    h('input', { type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar platos o restaurantes', value: filtro.texto, oninput: (e) => { filtro.texto = e.target.value; pintarLista(); } }),
+    buscador,
     comidas,
     h('div', { class: 'carta pila presupuesto', style: 'margin:12px 0' },
       h('div', { class: 'entre' }, h('span', {}, 'Presupuesto máximo'), tope),
-      h('input', { type: 'range', min: 200, max: 2000, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); despues(); } }),
-      h('div', { class: 'segmento deslizante' }, modo(false, 'Solo plato'), modo(true, 'Con envío'))),
-    cuenta, h('br'), lista);
+      rango, segmento),
+    h('div', { class: 'entre resultados' }, cuenta, limpiar), lista);
   pintarLista();
   // La categoría elegida queda a la vista, sin mover la página hacia abajo.
   const activa = comidas.querySelector('[aria-pressed=true]');

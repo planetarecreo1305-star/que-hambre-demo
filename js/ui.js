@@ -13,6 +13,7 @@ export function h(tag, props, ...hijos) {
 }
 
 const TRAZOS = {
+  corazon: 'M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z',
   inicio: 'M3 11l9-8 9 8M5 10v10h14V10', buscar: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
   pedidos: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', premio: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S9 2 7 4s2 3 5 3zm0 0s3-5 5-3-2 3-5 3z',
   atras: 'M15 5l-7 7 7 7', mas: 'M12 5v14M5 12h14', menos: 'M5 12h14', enviar: 'M4 12l16-8-6 16-3-6z',

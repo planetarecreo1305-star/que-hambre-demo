@@ -564,6 +564,8 @@ function accionesRepartidor_() {
   };
 }
 
+// Locales que la demo muestra cerrados, para ver cómo se ven.
+var CERRADOS = ['r10', 'r12', 'r14'];
 // Datos ficticios. Ejecutar "sembrar" una vez desde el editor: los códigos salen en el registro.
 function sembrar() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -792,7 +794,7 @@ function sembrarCatalogo_() {
       ['Fiesta Mexicana: 6 tacos + 2 bebidas', 'Tacos', 1599, 'Combo.', 'img/agave-combo.jpg', []]]]
   ];
   locales.forEach(function (l) {
-    agregar_('RESTAURANTES', { id: l[0], nombre: l[1], telefono: '', direccion: 'Chone, centro', horario: '10:00–22:00', abierto: true, premio: 'mitad' });
+    agregar_('RESTAURANTES', { id: l[0], nombre: l[1], telefono: '', direccion: 'Chone, centro', horario: CERRADOS.indexOf(l[0]) < 0 ? '10:00–22:00' : '17:00–23:00', abierto: CERRADOS.indexOf(l[0]) < 0, premio: 'mitad' });
     l[2].forEach(function (p, i) {
       agregar_('PLATOS', { restauranteId: l[0], nombre: p[0], categoria: p[1], precio: p[2], precioPromo: 0, promoActiva: false,
         descripcion: p[3], foto: p[4], extras: p[5], disponible: true, orden: i + 1, borrado: false });
