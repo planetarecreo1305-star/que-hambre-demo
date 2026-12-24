@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { interpretar, saludo, coincide, mezclar } from './chat.js';
 import { pintar } from './qr.js';
-import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia, cifra, logo } from './ui.js';
+import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia, cifra, logo, botonTema } from './ui.js';
 import { dibujo, ordenar } from './iconos.js';
 
 const raiz = document.getElementById('app');
@@ -99,7 +99,7 @@ async function inicio(app) {
   const promos = c.platos.filter((p) => libre(p) && vigente(p) < p.precio);
   app.append(
     h('div', { class: 'fila' }, marca()),
-    h('p', { class: 'sub entrega' }, `ENTREGAR EN CHONE · ${perfil().direccion || 'Mi domicilio'}`),
+    h('div', { class: 'entre entrega' }, h('p', { class: 'sub' }, `ENTREGAR EN CHONE · ${perfil().direccion || 'Mi domicilio'}`), botonTema()),
     h('h1', {}, '¿Qué te apetece hoy?'), h('br'), buscar, h('br'), h('br'),
     h('nav', { class: 'comidas', 'aria-label': 'Categorías' }, categorias.map((cat) => h('a', { class: 'btn comida', href: '#explorar?c=' + encodeURIComponent(cat) + '&max=2000' }, dibujo(cat), h('span', {}, cat)))),
     h('a', { class: 'btn ancho-total banner', href: '#premios', style: 'display:block' },

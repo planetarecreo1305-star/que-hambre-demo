@@ -208,4 +208,24 @@ button.restablecer{background:rgba(118,118,128,.14);color:var(--texto);border-ra
 .barra a{border-radius:99px;min-height:54px}
 .barra a[aria-current=page]{background:rgba(113,60,197,.12)}
 .flotante{bottom:calc(86px + env(safe-area-inset-bottom))}
+/* ---------- Modo oscuro ---------- */
+.boton-tema{flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:var(--sup);color:var(--morado);box-shadow:var(--sombra)}
+:root{color-scheme:light}
+:root[data-tema=oscuro]{color-scheme:dark;--fondo:#121014;--sup:#1F1C24;--texto:#F3F1F7;--gris:#ABA5B8;--linea:#35313D;--morado:#9D6CF0;--suave:#2E2440;--ok:#6FD79B;--mal:#FF8A80;--sombra:0 1px 2px rgba(0,0,0,.5),0 6px 20px rgba(0,0,0,.35)}
+[data-tema=oscuro] button:not(.sec):not(.plano):not(.peligro):not(.comida):not(.corazon):not(.boton-tema):not(.restablecer):not([aria-pressed]),[data-tema=oscuro] .chip[aria-pressed=true],[data-tema=oscuro] .burbuja.mia,[data-tema=oscuro] .sello.lleno,[data-tema=oscuro] a.btn.flotante{background-color:#7B46D1;color:#fff}
+[data-tema=oscuro] .barra{background:rgba(31,28,36,.82);border-color:rgba(255,255,255,.12)}
+[data-tema=oscuro] .barra a[aria-current=page]{background:rgba(157,108,240,.22)}
+[data-tema=oscuro] a.plato{border-color:rgba(255,255,255,.07)}
+[data-tema=oscuro] input[type=search]{background-color:#26222D}
+[data-tema=oscuro] .estado.ok{background:#173324}
+[data-tema=oscuro] .estado.mal,[data-tema=oscuro] button.peligro{background:#3a1b19}
+[data-tema=oscuro] .esqueleto{background-image:linear-gradient(90deg,#221f28,#2c2834,#221f28)}
+[data-tema=oscuro] .total-final{border-color:rgba(255,255,255,.12)}
+[data-tema=oscuro] .estrellas button:not([aria-pressed=true]){color:#57506a}
+[data-tema=oscuro] .aviso:not(.mal){background:#3a2b5c}
+[data-tema=oscuro] .aviso.mal{background:#8c2a22}
+[data-tema=oscuro] .segmento{background:#2b2733}
+[data-tema=oscuro] .segmento.deslizante::before{background:#4a4357}
+[data-tema=oscuro] .segmento button[aria-pressed=true]:not(.x){color:#fff}
+[data-tema=oscuro] .marca img{filter:drop-shadow(0 0 10px rgba(157,108,240,.45))}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}

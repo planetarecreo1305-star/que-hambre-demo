@@ -1,4 +1,6 @@
 // Piezas comunes. Todo texto entra como nodo de texto (nunca HTML).
+import { cambiarTema, temaActual } from './tema.js';
+
 export function h(tag, props, ...hijos) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -13,6 +15,7 @@ export function h(tag, props, ...hijos) {
 }
 
 const TRAZOS = {
+  sol: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19', luna: 'M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z',
   corazon: 'M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z',
   inicio: 'M3 11l9-8 9 8M5 10v10h14V10', buscar: 'M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5',
   pedidos: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', premio: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7S9 2 7 4s2 3 5 3zm0 0s3-5 5-3-2 3-5 3z',
@@ -125,3 +128,15 @@ export const insignia = (estado) => h('span', { class: 'estado' + (estado === 'e
 
 // iPhone solo aplica el estado "presionado" si hay un escucha de toque.
 if (typeof addEventListener === 'function') addEventListener('touchstart', () => {}, { passive: true });
+
+// Botón redondo que alterna día y noche; muestra a dónde vas a cambiar.
+export function botonTema() {
+  const b = h('button', { type: 'button', class: 'boton-tema', onclick: () => { cambiarTema(); pintar(); } });
+  const pintar = () => {
+    const oscuro = temaActual() === 'oscuro';
+    b.setAttribute('aria-label', oscuro ? 'Cambiar a modo día' : 'Cambiar a modo oscuro');
+    b.replaceChildren(icono(oscuro ? 'sol' : 'luna', 22));
+  };
+  pintar();
+  return b;
+}
