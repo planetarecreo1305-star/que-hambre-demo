@@ -23,7 +23,7 @@ conAcceso(app, 'socio', 'Panel del restaurante', (api, salir) => {
   const tarjeta = (p) => h('div', { class: 'carta pila' },
     h('div', { class: 'entre' }, h('h3', {}, `#${p.id.slice(0, 6).toUpperCase()} · ${p.cliente}`), insignia(p.estado)),
     h('div', {}, p.items.map((x) => h('p', {}, `${x.cantidad} × ${x.nombre}`, x.extras.length ? h('span', { class: 'sub' }, ` (${x.extras.join(', ')})`) : ''))),
-    h('p', { class: 'sub' }, `Comida: ${dinero(p.subtotal - p.descuento)}` + (p.repartidor ? ` · Retira ${p.repartidor}` : '')),
+    h('p', { class: 'sub' }, `Comida: ${dinero(p.subtotal - p.descuento)}` + (p.retiro ? ' · Retira el cliente' : p.repartidor ? ` · Retira ${p.repartidor}` : '')),
     p.estado === 'por_confirmar' && h('div', { class: 'envuelve' },
       boton('Sí hay, confirmar', hacer('socio.confirmar', { pedidoId: p.id, hay: true })),
       boton('No hay', async () => {
@@ -31,7 +31,11 @@ conAcceso(app, 'socio', 'Panel del restaurante', (api, salir) => {
         if (motivo !== null) await hacer('socio.confirmar', { pedidoId: p.id, hay: false, motivo })();
       }, { class: 'peligro' })),
     p.estado === 'pagado' && boton('Marcar como preparado', hacer('socio.preparado', { pedidoId: p.id })),
-    p.estado === 'preparado' && (p.repartidor
+    p.estado === 'preparado' && p.retiro && boton('El cliente retira: verificar código', async () => {
+      const prueba = await escaner('Código del cliente');
+      if (prueba) { await hacer('socio.entregarRetiro', { pedidoId: p.id, prueba })(); aviso('Pedido entregado'); }
+    }),
+    p.estado === 'preparado' && !p.retiro && (p.repartidor
       ? boton('Verificar retiro (QR o PIN)', async () => {
         const prueba = await escaner('Código del repartidor');
         if (prueba) { await hacer('socio.retiro', { pedidoId: p.id, prueba })(); aviso('Retiro confirmado'); }

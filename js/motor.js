@@ -168,7 +168,7 @@ var TABLAS = {
   USUARIOS: 'id usuario huella rol idRef nombre activo:b disponible:b',
   RESTAURANTES: 'id nombre telefono direccion horario abierto:b premio',
   PLATOS: 'id restauranteId nombre descripcion categoria precio:n precioPromo:n promoActiva:b disponible:b foto orden:n extras:j borrado:b',
-  PEDIDOS: 'id clave enlace cliente telefono direccion lat lng restauranteId items:j subtotal:n envio:n descuento:n total:n estado repartidorId qrRetiro qrEntrega pinRetiro pinEntrega motivo premioUsado:j canjeado:b calificado:b problema gps:j creado actualizado',
+  PEDIDOS: 'id clave enlace cliente telefono direccion lat lng restauranteId items:j subtotal:n envio:n descuento:n total:n estado repartidorId qrRetiro qrEntrega pinRetiro pinEntrega motivo premioUsado:j canjeado:b calificado:b problema gps:j creado actualizado retiro:b',
   PAGOS: 'id pedidoId archivo referencia estado revisor motivo fecha',
   OPINIONES: 'id pedidoId restauranteId repartidor:n comida:n tiempo:n comentario fecha',
   SOLICITUDES: 'id comercio propietario telefono direccion horario ruc estado fecha',
@@ -268,7 +268,7 @@ function urlFoto_(foto) {
 var TRANSICIONES = {
   'por_confirmar>por_pagar': 'socio', 'por_confirmar>rechazado': 'socio', 'por_pagar>en_revision': 'cliente',
   'en_revision>pagado': 'admin', 'en_revision>por_pagar': 'admin', 'pagado>preparado': 'socio',
-  'preparado>en_camino': 'socio', 'en_camino>entregado': 'repartidor'
+  'preparado>en_camino': 'socio', 'preparado>entregado': 'socio', 'en_camino>entregado': 'repartidor'
 };
 var FINALES = ['entregado', 'rechazado', 'cancelado'];
 var SINONIMOS = { hamburguesa: 'burger', hamburguesas: 'burger', pizzas: 'pizza' };
@@ -382,7 +382,7 @@ function cuenta_(d) {
     var p = platos.filter(function (x) { return x.id === i.platoId; })[0];
     if (p && (!p.disponible || !p.abierto)) throw fallo('NO_DISPONIBLE', (p.abierto ? p.nombre + ' se agotó' : p.restaurante + ' está cerrado'));
   });
-  var envio = Number(config_('envio'));
+  var envio = d.retiro === true ? 0 : Number(config_('envio'));
   var base = calcularTotal(items, platos, envio, 0);
   var porId = {};
   platos.forEach(function (p) { porId[p.id] = p; });
@@ -413,13 +413,14 @@ function crearPedido_(d) {
   if (clave.length < 8) throw fallo('INVALIDO', 'Pedido incompleto');
   var igual = leerTabla_('PEDIDOS').filter(function (p) { return p.clave === clave && p.telefono === tel; })[0];
   if (igual) return { pedidoId: igual.id, enlace: igual.enlace };
-  var nombre = LIMPIO(d.nombre).slice(0, 60), direccion = LIMPIO(d.direccion).slice(0, 200);
+  var nombre = LIMPIO(d.nombre).slice(0, 60);
+  var retiro = d.retiro === true, direccion = retiro ? 'Retira en el local' : LIMPIO(d.direccion).slice(0, 200);
   if (!nombre || !direccion) throw fallo('INVALIDO', 'Falta tu nombre o dirección');
   var t = cuenta_(d);
   if (d.totalVisto !== t.total) throw fallo('CAMBIO', 'El total cambió: ahora es $' + (t.total / 100).toFixed(2) + '. Revisa y confirma.');
-  var gps = isFinite(d.lat) && isFinite(d.lng);
+  var gps = !retiro && isFinite(d.lat) && isFinite(d.lng);
   var p = agregar_('PEDIDOS', {
-    clave: clave, enlace: secreto_(), cliente: nombre, telefono: tel, direccion: direccion,
+    retiro: retiro, clave: clave, enlace: secreto_(), cliente: nombre, telefono: tel, direccion: direccion,
     lat: gps ? Number(d.lat) : '', lng: gps ? Number(d.lng) : '', restauranteId: t.restauranteId, items: t.items,
     subtotal: t.subtotal, envio: t.envio, descuento: t.descuento, total: t.total, estado: 'por_confirmar',
     qrRetiro: secreto_(), qrEntrega: secreto_(), pinRetiro: pin_(), pinEntrega: pin_(),
@@ -454,7 +455,7 @@ function pedidoCliente_(d) {
 }
 function resumenPedido_(p) {
   return { id: p.id, estado: p.estado, items: p.items, subtotal: p.subtotal, envio: p.envio, descuento: p.descuento,
-    total: p.total, motivo: p.motivo, creado: p.creado };
+    total: p.total, retiro: p.retiro, motivo: p.motivo, creado: p.creado };
 }
 
 function verPedido_(d) {
@@ -463,7 +464,7 @@ function verPedido_(d) {
   r.restaurante = buscar_('RESTAURANTES', p.restauranteId).nombre;
   if (p.repartidorId) r.repartidor = buscar_('USUARIOS', p.repartidorId).nombre;
   if (p.estado === 'por_pagar') r.banco = config_('banco');
-  if (p.estado === 'en_camino') {
+  if (p.estado === 'en_camino' || (p.retiro && p.estado === 'preparado')) {
     r.pinEntrega = p.pinEntrega; r.qrEntrega = 'QHE:' + p.qrEntrega;
     if (p.gps) r.gps = p.gps;
   }
@@ -521,7 +522,7 @@ function ofertas_(d, s) {
     if (mio.estado !== 'en_camino') { actual.qrRetiro = 'QHR:' + mio.qrRetiro; actual.pinRetiro = mio.pinRetiro; }
   }
   var libres = !s.disponible || mio ? [] : leerTabla_('PEDIDOS').filter(function (p) {
-    return !p.repartidorId && (p.estado === 'pagado' || p.estado === 'preparado');
+    return !p.retiro && !p.repartidorId && (p.estado === 'pagado' || p.estado === 'preparado');
   }).map(function (p) {
     return { id: p.id, restaurante: locales[p.restauranteId].nombre, direccion: p.direccion, envio: p.envio };
   });
@@ -533,7 +534,7 @@ function accionesRepartidor_() {
     'rep.ofertas': { rol: 'repartidor', lectura: true, fn: ofertas_ },
     'rep.aceptar': { rol: 'repartidor', fn: function (d, s) {
       var p = pedido_(d.pedidoId);
-      if (!s.disponible || miPedido_(s) || p.repartidorId || (p.estado !== 'pagado' && p.estado !== 'preparado')) {
+      if (!s.disponible || miPedido_(s) || p.retiro || p.repartidorId || (p.estado !== 'pagado' && p.estado !== 'preparado')) {
         throw fallo('ESTADO', 'Esa entrega ya no está libre');
       }
       actualizar_('PEDIDOS', p.id, { repartidorId: s.id, actualizado: ahora_() });
@@ -791,6 +792,13 @@ function accionesSocio_() {
       return {};
     } },
     'socio.preparado': { rol: 'socio', fn: function (d, s) { mover_(pedidoSocio_(d, s), 'preparado', 'socio', s.usuario); return {}; } },
+    'socio.entregarRetiro': { rol: 'socio', fn: function (d, s) {
+      var p = pedidoSocio_(d, s);
+      if (!p.retiro || p.estado !== 'preparado') throw fallo('ESTADO', 'Este pedido no está listo para que lo retiren');
+      verificarPrueba_('entrega', p, d.prueba, 'QHE:' + p.qrEntrega, p.pinEntrega);
+      mover_(p, 'entregado', 'socio', s.usuario);
+      return {};
+    } },
     'socio.retiro': { rol: 'socio', fn: function (d, s) {
       var p = pedidoSocio_(d, s);
       if (p.estado !== 'preparado' || !p.repartidorId) throw fallo('ESTADO', 'Falta marcarlo preparado o asignar repartidor');

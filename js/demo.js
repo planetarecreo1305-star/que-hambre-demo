@@ -3,7 +3,7 @@
 import { motor } from './motor.js';
 
 // Sube el número al cambiar el menú de ejemplo: el teléfono vuelve a crear los datos.
-const LLAVE = 'qh_demo4';
+const LLAVE = 'qh_demo5';
 let e;
 
 // No es SHA-256: aquí las claves y los datos viven en el mismo teléfono.

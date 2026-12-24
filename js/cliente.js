@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { interpretar, saludo, coincide } from './chat.js';
 import { pintar } from './qr.js';
-import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia } from './ui.js';
+import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia, cifra } from './ui.js';
 
 const raiz = document.getElementById('app');
 const leer = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
@@ -100,7 +100,7 @@ async function explorar(app, params) {
       && (!filtro.categoria || p.categoria === filtro.categoria)
       && vigente(p) + (filtro.conEnvio ? c.envio : 0) <= filtro.maximo)
       .sort((a, b) => libre(b) - libre(a) || vigente(a) - vigente(b));
-    tope.textContent = dinero(filtro.maximo);
+    tope.replaceChildren(cifra(filtro.maximo));
     cuenta.textContent = r.length === 1 ? '1 opción' : `${r.length} opciones`;
     lista.replaceChildren(...(r.length ? r.map(filaPlato) : [vacio('Nada con ese presupuesto. Sube el máximo o cambia la búsqueda.')]));
   };
@@ -114,7 +114,7 @@ async function explorar(app, params) {
     h('div', { class: 'carta pila presupuesto', style: 'margin:12px 0' },
       h('div', { class: 'entre' }, h('span', {}, 'Presupuesto máximo'), tope),
       h('input', { type: 'range', min: 200, max: 2000, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); pintarLista(); } }),
-      h('div', { class: 'segmento' }, modo(false, 'Solo plato'), modo(true, 'Con envío'))),
+      h('div', { class: 'segmento deslizante' }, modo(false, 'Solo plato'), modo(true, 'Con envío'))),
     cuenta, h('br'), lista);
   pintarLista();
 }
@@ -151,8 +151,9 @@ async function detalle(app, id) {
   calcular();
 }
 
-const totalGrande = (total, envio) => h('div', { class: 'total-final' },
-  h('p', {}, 'Total con envío'), h('strong', {}, dinero(total)), h('small', {}, `Incluye ${dinero(envio)} de entrega a tu puerta`));
+const totalGrande = (total, envio, retiro) => h('div', { class: 'total-final' },
+  h('p', {}, retiro ? 'Total para retirar' : 'Total con envío'), h('strong', {}, cifra(total)),
+  h('small', {}, retiro ? 'Sin costo de envío: lo recoges en el local' : `Incluye ${dinero(envio)} de entrega a tu puerta`));
 
 async function carritoVista(app) {
   const c = await traerCatalogo();
@@ -178,20 +179,29 @@ async function carritoVista(app) {
     () => mal(new Error('No pudimos obtener tu ubicación. Escribe la dirección.')), { timeout: 10000 })), { class: 'sec' });
   const resumen = h('div', { class: 'carta pila', 'aria-live': 'polite' });
   const items = () => k.map(({ platoId, cantidad, extras }) => ({ platoId, cantidad, extras }));
+  let retiro = false;
+  const zonaEnvio = h('div', { class: 'pila' }, dir, gpsBtn);
+  const modos = [[false, 'A domicilio'], [true, 'Retirar en local']].map(([valor, texto]) => h('button', { type: 'button', 'aria-pressed': String(valor === retiro),
+    onclick: () => {
+      retiro = valor;
+      zonaEnvio.hidden = retiro;
+      modos.forEach((b, j) => b.setAttribute('aria-pressed', String((j === 1) === retiro)));
+      cotizar();
+    } }, texto));
   let total = null;
   const cotizar = async () => {
     try {
-      const t = await api('cotizar', { items: items(), telefono: tel.control_.value });
+      const t = await api('cotizar', { items: items(), telefono: tel.control_.value, retiro });
       total = t.total;
       const linea = (a, b) => h('div', { class: 'entre' }, h('span', {}, a), h('span', { class: 'precio' }, b));
-      resumen.replaceChildren(linea('Subtotal', dinero(t.subtotal)), linea('Envío', dinero(t.envio)),
-        t.descuento ? linea('Premio Hambre Club', '−' + dinero(t.descuento)) : '', totalGrande(t.total, t.envio));
+      resumen.replaceChildren(linea('Subtotal', dinero(t.subtotal)), linea('Envío', retiro ? 'Gratis' : dinero(t.envio)),
+        t.descuento ? linea('Premio Hambre Club', '−' + dinero(t.descuento)) : '', totalGrande(t.total, t.envio, retiro));
     } catch (e) { total = null; resumen.replaceChildren(h('p', {}, e.message)); }
   };
   tel.control_.addEventListener('change', cotizar);
   // La misma clave en cada reintento (aun tras recargar) mientras no cambie el carrito: nunca dos pedidos.
   const claveDe = () => {
-    const de = JSON.stringify(items()), g = leer('qh_clave', {});
+    const de = JSON.stringify([items(), retiro]), g = leer('qh_clave', {});
     if (g.de === de) return g.clave;
     const clave = crypto.randomUUID();
     guardar('qh_clave', { de, clave });
@@ -199,17 +209,18 @@ async function carritoVista(app) {
   };
   const pedir = async () => {
     const d = { nombre: nombre.control_.value.trim(), telefono: tel.control_.value.trim(), direccion: dir.control_.value.trim() };
-    if (!d.nombre || !d.telefono || !d.direccion) throw new Error('Completa tu nombre, teléfono y dirección');
-    guardar('qh_perfil', d);
+    if (!d.nombre || !d.telefono || (!retiro && !d.direccion)) throw new Error(retiro ? 'Completa tu nombre y teléfono' : 'Completa tu nombre, teléfono y dirección');
+    guardar('qh_perfil', { ...d, direccion: d.direccion || yo.direccion || '' });
     try {
-      const r = await api('crearPedido', { clave: claveDe(), ...d, ...gps, items: items(), totalVisto: total });
+      const r = await api('crearPedido', { clave: claveDe(), ...d, ...gps, retiro, items: items(), totalVisto: total });
       guardar('qh_pedidos', [r, ...misPedidos().filter((x) => x.pedidoId !== r.pedidoId)].slice(0, 20));
       guardar('qh_carrito', []);
       localStorage.removeItem('qh_clave');
       location.hash = '#pedido/' + r.pedidoId;
     } catch (e) { await cotizar(); throw e; }
   };
-  app.append(h('div', { class: 'pila' }, lineas, h('h2', {}, 'Entrega'), nombre, tel, dir, gpsBtn, resumen,
+  app.append(h('div', { class: 'pila' }, lineas, h('h2', {}, 'Tus datos'), nombre, tel, zonaEnvio,
+    h('h2', {}, '¿Cómo lo quieres?'), h('div', { class: 'segmento deslizante' }, modos), resumen,
     boton('Pedir · el restaurante confirma', pedir, { class: 'ancho-total' }),
     h('p', { class: 'sub' }, 'Pagas solo cuando el restaurante confirme que tiene tu plato.')));
   await cotizar();
@@ -256,6 +267,8 @@ async function seguimiento(app, id, enlaceUrl) {
   };
   const partes = (p) => {
     const orden = ['por_confirmar', 'por_pagar', 'en_revision', 'pagado', 'preparado', 'en_camino', 'entregado'];
+    const textos = ['Pedido enviado', 'Confirmado por el restaurante', 'Comprobante enviado', 'Pago verificado', 'Preparado', 'En camino', 'Entregado'];
+    if (p.retiro) { orden.splice(5, 1); textos.splice(4, 2, 'Listo para retirar'); textos[textos.length - 1] = 'Retirado'; }
     const i = orden.indexOf(p.estado);
     const r = [h('div', { class: 'carta pila' }, h('div', { class: 'entre' }, h('h2', { style: 'margin:0' }, ESTADOS[p.estado])),
       h('p', { class: 'sub' }, `${p.restaurante} · #${p.id.slice(0, 6).toUpperCase()}`),
@@ -268,12 +281,17 @@ async function seguimiento(app, id, enlaceUrl) {
       r.push(p.gps ? h('div', {}, mapaDiv, edad) : h('p', { class: 'sub' }, 'Aún no hay ubicación del repartidor.'),
         h('div', { class: 'carta pila' }, h('h3', {}, 'Muestra este código al recibir'), qr, h('p', { class: 'pin' }, p.pinEntrega), h('p', { class: 'sub' }, 'Compártelo solo cuando tengas tu pedido en la mano.')));
     }
+    if (p.retiro && p.estado === 'preparado') {
+      const qr = h('div', { class: 'qr' });
+      pintar(qr, p.qrEntrega);
+      r.push(h('div', { class: 'carta pila' }, h('h3', {}, 'Muestra este código en el local'), qr, h('p', { class: 'pin' }, p.pinEntrega), h('p', { class: 'sub' }, 'Entrégalo solo cuando te den tu pedido.')));
+    }
     if (p.estado === 'entregado') r.push(p.calificado ? h('p', { class: 'carta' }, '¡Gracias por tu opinión!') : opinion());
-    if (i >= 0) r.push(h('ul', { class: 'carta pasos' }, orden.map((e, j) => h('li', { class: j <= i ? 'hecho' : false }, ['Pedido enviado', 'Confirmado por el restaurante', 'Comprobante enviado', 'Pago verificado', 'Preparado', 'En camino', 'Entregado'][j]))));
+    if (i >= 0) r.push(h('ul', { class: 'carta pasos' }, orden.map((e, j) => h('li', { class: j <= i ? 'hecho' : false }, textos[j]))));
     r.push(h('div', { class: 'carta pila' }, p.items.map((x) => h('div', { class: 'entre' }, h('span', {}, `${x.cantidad} × ${x.nombre}`), h('span', { class: 'precio' }, dinero(x.unidad * x.cantidad)))),
-      h('div', { class: 'entre' }, h('span', {}, 'Envío'), h('span', {}, dinero(p.envio))),
+      h('div', { class: 'entre' }, h('span', {}, p.retiro ? 'Retiro en el local' : 'Envío'), h('span', {}, p.retiro ? 'Gratis' : dinero(p.envio))),
       p.descuento ? h('div', { class: 'entre' }, h('span', {}, 'Premio'), h('span', {}, '−' + dinero(p.descuento))) : '',
-      totalGrande(p.total, p.envio)),
+      totalGrande(p.total, p.envio, p.retiro)),
       boton('Copiar enlace privado del pedido', async () => { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#pedido/${acceso.pedidoId}/${acceso.enlace}`); aviso('Enlace copiado'); }, { class: 'plano' }));
     return r;
   };

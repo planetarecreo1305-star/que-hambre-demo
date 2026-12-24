@@ -14,7 +14,7 @@ h3{font-size:1.0625rem}
 .crece{flex:1;min-width:0}
 .pila{display:flex;flex-direction:column;gap:12px}
 .envuelve{display:flex;flex-wrap:wrap;gap:8px}
-.precio{font-weight:800;font-size:1.75rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.precio{font-weight:600;font-size:1.75rem;letter-spacing:-.022em;font-variant-numeric:tabular-nums}
 .tachado{text-decoration:line-through;color:var(--gris);font-weight:400;margin-right:6px}
 .carta{background:var(--sup);border-radius:var(--r);box-shadow:var(--sombra);padding:16px}
 button,.btn{font:inherit;font-weight:600;border:0;border-radius:14px;min-height:48px;padding:12px 18px;background:var(--morado);color:#fff;cursor:pointer;touch-action:manipulation;transition:transform .15s,opacity .15s,background .2s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
@@ -30,11 +30,11 @@ label{display:flex;flex-direction:column;gap:6px;font-size:.875rem;font-weight:6
 input,textarea,select{font:inherit;font-weight:400;font-size:1rem;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--linea);border-radius:12px;background:var(--sup);color:var(--texto)}
 input[type=range]{padding:0;border:0;accent-color:var(--morado);background:transparent}
 .presupuesto input[type=range]{width:65%;align-self:center}
-.presupuesto .precio{font-size:4rem;line-height:1.05;letter-spacing:-.04em;color:var(--morado)}
+.presupuesto .precio{font-size:4.75rem;line-height:1.05;color:var(--morado)}
 .carta.presupuesto{padding:26px 18px;gap:20px;border-radius:24px}
 .presupuesto>.entre{flex-direction:column;gap:6px;font-size:1.2rem;font-weight:700}
 .presupuesto input[type=range]{height:44px;transform:scaleY(1.25)}
-.presupuesto .segmento button{min-height:58px;font-size:1.15rem}
+.segmento.deslizante button{min-height:58px;font-size:1.15rem}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--morado)}
 .opcion{flex-direction:row;align-items:center;justify-content:space-between;min-height:48px;font-weight:400;font-size:1rem}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px}
@@ -125,11 +125,11 @@ input:not([type=range]):not([type=checkbox]):focus,textarea:focus{border-color:v
 .barra svg{transition:transform .4s var(--rebote)}
 .barra a:active svg{transform:scale(.82);transition-duration:.09s}
 .barra a[aria-current=page] svg{animation:brinco .45s var(--rebote)}
-.presupuesto .segmento{position:relative}
-.presupuesto .segmento::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:10px;background:var(--sup);box-shadow:var(--sombra);transition:transform .4s var(--resorte)}
-.presupuesto .segmento:has(button:last-child[aria-pressed=true])::before{transform:translateX(100%)}
-.presupuesto .segmento button{position:relative}
-.presupuesto .segmento button[aria-pressed=true]{background:transparent;box-shadow:none}
+.segmento.deslizante{position:relative}
+.segmento.deslizante::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:10px;background:var(--sup);box-shadow:var(--sombra);transition:transform .4s var(--resorte)}
+.segmento.deslizante:has(button:last-child[aria-pressed=true])::before{transform:translateX(100%)}
+.segmento.deslizante button{position:relative}
+.segmento.deslizante button[aria-pressed=true]{background:transparent;box-shadow:none}
 .total-final strong{animation:brota .6s var(--resorte) backwards}
 .flotante{animation:sube .45s var(--resorte) backwards}
 .hoja{animation:desde-abajo .45s var(--resorte)}
@@ -151,4 +151,10 @@ input:not([type=range]):not([type=checkbox]):focus,textarea:focus{border-color:v
 .marca img{transform-origin:40% 80%;animation:letrero-entra .7s var(--rebote) backwards,letrero-menea 4.5s ease-in-out 1.2s infinite}
 @keyframes letrero-entra{from{opacity:0;transform:scale(.6) rotate(-6deg)}}
 @keyframes letrero-menea{0%,70%,100%{transform:none}75%{transform:scale(1.07) rotate(-3deg)}81%{transform:scale(1.04) rotate(2.5deg)}87%{transform:rotate(-1.5deg)}93%{transform:rotate(.5deg)}}
+/* Cifras grandes estilo Apple */
+.cifra{display:inline-flex;align-items:flex-start;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
+.cifra small{display:inline;font-size:.45em;font-weight:600;letter-spacing:0;margin-top:.14em;opacity:1}
+.cifra small:first-child{margin-right:.08em}
+.total-final strong{font-size:4.75rem;font-weight:600}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}

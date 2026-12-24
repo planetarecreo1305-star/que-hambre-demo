@@ -107,6 +107,13 @@ export const ESTADOS = {
   pagado: 'Pago verificado', preparado: 'Comida lista', en_camino: '¡En camino!', entregado: 'Entregado',
   rechazado: 'No disponible', cancelado: 'Cancelado'
 };
+// Cifra grande al estilo Apple: trazo fino, con el signo y los centavos pequeños.
+export function cifra(centavos) {
+  const [entero, decimales] = dinero(centavos).replace('$', '').split('.');
+  return h('span', { class: 'cifra', role: 'text', 'aria-label': dinero(centavos) },
+    h('small', {}, '$'), entero, h('small', {}, '.' + decimales));
+}
+
 export const insignia = (estado) => h('span', { class: 'estado' + (estado === 'entregado' ? ' ok' : ['rechazado', 'cancelado'].includes(estado) ? ' mal' : '') }, ESTADOS[estado]);
 
 // iPhone solo aplica el estado "presionado" si hay un escucha de toque.
