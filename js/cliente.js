@@ -1,5 +1,5 @@
 import { api } from './api.js';
-import { interpretar, saludo } from './chat.js';
+import { interpretar, saludo, coincide } from './chat.js';
 import { pintar } from './qr.js';
 import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia } from './ui.js';
 
@@ -13,7 +13,6 @@ const filtro = { texto: '', categoria: '', maximo: 2000, conEnvio: false };
 let catalogo = null, detener = null;
 
 const vigente = (p) => (p.promoActiva && p.precioPromo > 0 && p.precioPromo < p.precio ? p.precioPromo : p.precio);
-const sinTildes = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 async function traerCatalogo() { catalogo = await api('catalogo'); return catalogo; }
 
 const cabecera = (titulo, volver) => h('header', { class: 'fila' },
@@ -96,10 +95,8 @@ async function explorar(app, params) {
   Object.assign(filtro, { texto: params.get('q') ?? '', categoria: params.get('c') ?? '', maximo: Number(params.get('max')) || filtro.maximo });
   const c = await traerCatalogo();
   const lista = h('div', { class: 'pila' }), cuenta = h('p', { class: 'sub', role: 'status' }), tope = h('b', { class: 'precio' });
-  const SIN = { hamburguesa: 'burger', hamburguesas: 'burger' };
   const pintarLista = () => {
-    const t = SIN[sinTildes(filtro.texto.trim())] ?? sinTildes(filtro.texto.trim());
-    const r = c.platos.filter((p) => (!t || sinTildes(`${p.nombre} ${p.categoria} ${p.restaurante}`).includes(t))
+    const r = c.platos.filter((p) => coincide(p, filtro.texto)
       && (!filtro.categoria || p.categoria === filtro.categoria)
       && vigente(p) + (filtro.conEnvio ? c.envio : 0) <= filtro.maximo)
       .sort((a, b) => libre(b) - libre(a) || vigente(a) - vigente(b));
@@ -114,7 +111,7 @@ async function explorar(app, params) {
   } }, texto);
   app.append(cabecera('Explorar', '#inicio'), h('br'),
     h('input', { type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar platos o restaurantes', value: filtro.texto, oninput: (e) => { filtro.texto = e.target.value; pintarLista(); } }),
-    h('div', { class: 'carta pila', style: 'margin:12px 0' },
+    h('div', { class: 'carta pila presupuesto', style: 'margin:12px 0' },
       h('div', { class: 'entre' }, h('span', {}, 'Presupuesto máximo'), tope),
       h('input', { type: 'range', min: 200, max: 2000, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); pintarLista(); } }),
       h('div', { class: 'segmento' }, modo(false, 'Solo plato'), modo(true, 'Con envío'))),
@@ -154,6 +151,9 @@ async function detalle(app, id) {
   calcular();
 }
 
+const totalGrande = (total, envio) => h('div', { class: 'total-final' },
+  h('p', {}, 'Total con envío'), h('strong', {}, dinero(total)), h('small', {}, `Incluye ${dinero(envio)} de entrega a tu puerta`));
+
 async function carritoVista(app) {
   const c = await traerCatalogo();
   let k = carrito().filter((i) => c.platos.some((p) => p.id === i.platoId));
@@ -185,7 +185,7 @@ async function carritoVista(app) {
       total = t.total;
       const linea = (a, b) => h('div', { class: 'entre' }, h('span', {}, a), h('span', { class: 'precio' }, b));
       resumen.replaceChildren(linea('Subtotal', dinero(t.subtotal)), linea('Envío', dinero(t.envio)),
-        t.descuento ? linea('Premio Hambre Club', '−' + dinero(t.descuento)) : '', h('div', { class: 'entre' }, h('h3', {}, 'Total'), h('h3', { class: 'precio' }, dinero(t.total))));
+        t.descuento ? linea('Premio Hambre Club', '−' + dinero(t.descuento)) : '', totalGrande(t.total, t.envio));
     } catch (e) { total = null; resumen.replaceChildren(h('p', {}, e.message)); }
   };
   tel.control_.addEventListener('change', cotizar);
@@ -273,7 +273,7 @@ async function seguimiento(app, id, enlaceUrl) {
     r.push(h('div', { class: 'carta pila' }, p.items.map((x) => h('div', { class: 'entre' }, h('span', {}, `${x.cantidad} × ${x.nombre}`), h('span', { class: 'precio' }, dinero(x.unidad * x.cantidad)))),
       h('div', { class: 'entre' }, h('span', {}, 'Envío'), h('span', {}, dinero(p.envio))),
       p.descuento ? h('div', { class: 'entre' }, h('span', {}, 'Premio'), h('span', {}, '−' + dinero(p.descuento))) : '',
-      h('div', { class: 'entre' }, h('h3', {}, 'Total'), h('h3', { class: 'precio' }, dinero(p.total)))),
+      totalGrande(p.total, p.envio)),
       boton('Copiar enlace privado del pedido', async () => { await navigator.clipboard.writeText(`${location.origin}${location.pathname}#pedido/${acceso.pedidoId}/${acceso.enlace}`); aviso('Enlace copiado'); }, { class: 'plano' }));
     return r;
   };

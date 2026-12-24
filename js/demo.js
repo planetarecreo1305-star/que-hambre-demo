@@ -2,7 +2,8 @@
 // Cada teléfono tiene sus propios datos. No sirve para pedidos reales.
 import { motor } from './motor.js';
 
-const LLAVE = 'qh_demo';
+// Sube el número al cambiar el menú de ejemplo: el teléfono vuelve a crear los datos.
+const LLAVE = 'qh_demo2';
 let e;
 
 // No es SHA-256: aquí las claves y los datos viven en el mismo teléfono.
@@ -67,6 +68,7 @@ const servidor = motor({
 function cargar() {
   const g = localStorage.getItem(LLAVE);
   if (g) { e = JSON.parse(g); return; }
+  ['qh_pedidos', 'qh_carrito', 'qh_clave'].forEach((k) => localStorage.removeItem(k));
   e = { hojas: {}, props: {}, cache: {} };
   e.claves = servidor.sembrar();
   guardar();

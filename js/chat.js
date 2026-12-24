@@ -1,4 +1,4 @@
-const ANTOJOS = ['hamburguesa', 'burger', 'pizza', 'pollo', 'almuerzo', 'encebollado', 'seco', 'lasana'];
+const ANTOJOS = ['hamburguesa', 'burger', 'pizza', 'pollo', 'almuerzo', 'encebollado', 'seco', 'lasana', 'sushi', 'churros', 'postre', 'helado', 'torta'];
 
 export function interpretar(mensaje) {
   const t = String(mensaje).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -9,3 +9,12 @@ export function interpretar(mensaje) {
 
 export const saludo = (nombre, conocido) =>
   `¡Hola, ${nombre}! Qué gusto ${conocido ? 'encontrarte de nuevo' : 'saludarte'}. ¿Qué te apetece hoy? Ordena aquí:`;
+
+const plano = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+export function coincide(p, texto) {
+  const t = plano(texto);
+  // "Hamburguesa" busca hamburguesas, no todo lo que venda un local con "Burger" en el nombre.
+  if (/^(hamburguesas?|burgers?)$/.test(t)) return p.categoria === 'Burgers';
+  return !t || plano(`${p.nombre} ${p.categoria} ${p.restaurante}`).includes(t);
+}

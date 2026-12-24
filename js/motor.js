@@ -594,7 +594,28 @@ function sembrarCatalogo_() {
       ['Lasaña', 'Pizza', 550, 'Al horno, con carne y queso.', '', []]]],
     ['r3', 'Sazón de Chone Demo', [['Encebollado manabita', 'Manabita', 350, 'Con albacora, yuca y chifles.', 'img/encebollado.jpg', []],
       ['Almuerzo completo', 'Almuerzos', 300, 'Sopa, segundo y jugo.', 'img/almuerzo.jpg', []],
-      ['Seco de gallina', 'Manabita', 450, 'Gallina criolla con arroz y maduro.', '', []]]]
+      ['Seco de gallina', 'Manabita', 450, 'Gallina criolla con arroz y maduro.', '', []]]],
+    ['r4', 'Don Tocino Burger Demo', [['Doble tocino', 'Burgers', 550, 'Dos carnes, doble queso y tocino crocante.', 'img/doble-tocino.jpg', [queso, papas]],
+      ['Combo Don Tocino', 'Burgers', 700, 'Doble tocino con papas fritas.', 'img/combo.jpg', [queso]],
+      ['Tocino sencilla', 'Burgers', 350, 'Una carne, queso y tocino.', 'img/burger.jpg', [queso, papas]],
+      ['Porción de papas', 'Extras', 150, 'Crocantes, con sal.', 'img/papas.jpg', []]]],
+    ['r5', 'La Morada Burger Demo', [['Clásica morada', 'Burgers', 400, 'Carne, queso, cebolla morada y tomate.', 'img/gourmet.jpg', [queso, papas]],
+      ['Cebolla caramelizada', 'Burgers', 500, 'Tocino, queso y cebolla dorada.', 'img/cebolla.jpg', [queso, papas]],
+      ['Súper doble', 'Burgers', 650, 'Doble carne y doble queso.', 'img/smash.jpg', [queso, papas]],
+      ['Churros con chocolate', 'Postres', 200, 'Cinco churros con salsa de chocolate.', 'img/churros.jpg', []]]],
+    ['r6', 'El Monstruo Burger Demo', [['El Monstruo', 'Burgers', 900, 'Para los de mucha hambre: doble carne, tocino y papas.', 'img/combo.jpg', [queso]],
+      ['La Chonera', 'Burgers', 450, 'Carne, queso, tocino y salsa de la casa.', 'img/cebolla.jpg', [queso, papas]],
+      ['Mini burger', 'Burgers', 200, 'Pequeña y sabrosa.', 'img/gourmet.jpg', [queso, papas]],
+      ['Dúo smash', 'Burgers', 800, 'Dos smash para compartir.', 'img/smash.jpg', [queso]]]],
+    ['r7', 'Sushi Chone Demo', [['Maki de salmón', 'Sushi', 600, 'Ocho piezas.', 'img/maki.svg', []],
+      ['California roll', 'Sushi', 550, 'Ocho piezas con cangrejo y aguacate.', 'img/california.svg', []],
+      ['Nigiri de salmón', 'Sushi', 700, 'Seis piezas.', 'img/nigiri.svg', []],
+      ['Combo sushi', 'Sushi', 1200, 'Veinte piezas para compartir.', 'img/combo-sushi.svg', []]]],
+    ['r8', 'Dulce Chone Demo', [['Churros clásicos', 'Postres', 150, 'Con azúcar y canela.', 'img/churros.jpg', []],
+      ['Churros rellenos', 'Postres', 300, 'Con manjar y chocolate.', 'img/churros.jpg', []],
+      ['Torta de chocolate', 'Postres', 250, 'Porción generosa.', 'img/torta.svg', []],
+      ['Helado triple', 'Postres', 200, 'Tres sabores.', 'img/helado.svg', []],
+      ['Tres leches', 'Postres', 250, 'Húmedo y suave.', 'img/tres-leches.svg', []]]]
   ];
   locales.forEach(function (l) {
     agregar_('RESTAURANTES', { id: l[0], nombre: l[1], telefono: '', direccion: 'Chone, centro', horario: '10:00–22:00', abierto: true, premio: 'mitad' });
