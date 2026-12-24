@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>qué hambre! — Prueba</title>
+<link rel="icon" href="img/icono.png">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main id="app">
+  <h1>Prueba la demo</h1>
+  <p>Todo se guarda solo en este teléfono. Para seguir un pedido, abre cada panel en otra pestaña.</p>
+  <p><a class="btn ancho-total" href="index.html#chat">1. Cliente: pedir</a></p>
+  <p><a class="btn ancho-total" href="socio.html" target="_blank">2. Restaurante: confirmar</a></p>
+  <p><a class="btn ancho-total" href="admin.html" target="_blank">3. Administrador: aprobar pago</a></p>
+  <p><a class="btn ancho-total" href="repartidor.html" target="_blank">4. Repartidor: entregar</a></p>
+  <h2>Tus claves de prueba</h2>
+  <ul id="claves"></ul>
+</main>
+<script type="module">
+  import { claves } from './js/demo.js';
+  for (const [usuario, codigo] of Object.entries(claves())) {
+    const li = document.createElement('li');
+    li.textContent = `${usuario}: ${codigo}`;
+    document.getElementById('claves').append(li);
+  }
+</script>
+</body>
+</html>
