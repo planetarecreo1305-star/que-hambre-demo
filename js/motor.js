@@ -615,7 +615,31 @@ function sembrarCatalogo_() {
       ['Churros rellenos', 'Postres', 300, 'Con manjar y chocolate.', 'img/churros.jpg', []],
       ['Torta de chocolate', 'Postres', 250, 'Porción generosa.', 'img/torta.svg', []],
       ['Helado triple', 'Postres', 200, 'Tres sabores.', 'img/helado.svg', []],
-      ['Tres leches', 'Postres', 250, 'Húmedo y suave.', 'img/tres-leches.svg', []]]]
+      ['Tres leches', 'Postres', 250, 'Húmedo y suave.', 'img/tres-leches.svg', []]]],
+    ['r9', 'Mariscos El Puerto Demo', [['Ceviche de camarón', 'Mariscos', 650, 'Con chifles y canguil.', 'img/ceviche.svg', []],
+      ['Ceviche mixto', 'Mariscos', 800, 'Camarón, pescado y concha.', 'img/ceviche.svg', []],
+      ['Encebollado especial', 'Mariscos', 450, 'Doble albacora.', 'img/encebollado.jpg', []],
+      ['Arroz marinero', 'Mariscos', 900, 'Con mariscos frescos.', 'img/chaulafan.svg', []]]],
+    ['r10', 'Chifa Dragón Demo', [['Chaulafán de pollo', 'Chifa', 350, 'Porción abundante.', 'img/chaulafan.svg', []],
+      ['Chaulafán especial', 'Chifa', 500, 'Pollo, carne y camarón.', 'img/chaulafan.svg', []],
+      ['Tallarín saltado', 'Chifa', 450, 'Con verduras frescas.', 'img/chaulafan.svg', []],
+      ['Combo familiar chifa', 'Chifa', 1500, 'Para cuatro personas.', 'img/chaulafan.svg', []]]],
+    ['r11', 'Parrilla Don Lucho Demo', [['Parrillada personal', 'Parrillas', 750, 'Carne, chorizo y pollo.', 'img/parrillada.svg', []],
+      ['Parrillada para dos', 'Parrillas', 1350, 'Con papas y ensalada.', 'img/parrillada.svg', []],
+      ['Pincho mixto', 'Parrillas', 300, 'Con maduro y salsa.', 'img/parrillada.svg', []],
+      ['Costillas BBQ', 'Parrillas', 1100, 'Bañadas en salsa.', 'img/parrillada.svg', []]]],
+    ['r12', 'Pollo Dorado Demo', [['Cuarto de pollo', 'Pollo', 375, 'Con arroz, papas y ensalada.', 'img/pollo.jpg', []],
+      ['Medio pollo', 'Pollo', 700, 'Para dos personas.', 'img/pollo.jpg', []],
+      ['Pollo entero', 'Pollo', 1300, 'Para toda la familia.', 'img/pollo.jpg', []],
+      ['Alitas BBQ', 'Pollo', 500, 'Ocho alitas con papas.', 'img/pollo.jpg', []]]],
+    ['r13', 'Café La Esquina Demo', [['Café pasado', 'Bebidas', 125, 'Café manabita.', 'img/cafe.svg', []],
+      ['Batido de fruta', 'Bebidas', 200, 'Mora, guineo o frutilla.', 'img/batido.svg', []],
+      ['Capuchino', 'Bebidas', 225, 'Con espuma cremosa.', 'img/cafe.svg', []],
+      ['Torta del día', 'Postres', 200, 'Pregunta el sabor.', 'img/torta.svg', []]]],
+    ['r14', 'Taquería La Choza Demo', [['Tres tacos de carne', 'Tacos', 400, 'Con salsa y limón.', 'img/taco.svg', []],
+      ['Tres tacos de pollo', 'Tacos', 375, 'Con guacamole.', 'img/taco.svg', []],
+      ['Burrito grande', 'Tacos', 525, 'Carne, arroz y fréjol.', 'img/taco.svg', []],
+      ['Nachos para compartir', 'Tacos', 600, 'Con queso fundido.', 'img/taco.svg', []]]]
   ];
   locales.forEach(function (l) {
     agregar_('RESTAURANTES', { id: l[0], nombre: l[1], telefono: '', direccion: 'Chone, centro', horario: '10:00–22:00', abierto: true, premio: 'mitad' });

@@ -88,7 +88,7 @@ async function inicio(app) {
       h('a', { class: 'btn plato vert', href: '#plato/' + p.id }, foto(p, 'foto'), h('h3', {}, p.nombre), h('span', { class: 'sub' }, p.restaurante), h('br'), precio(p)))),
     h('h2', {}, 'Restaurantes'),
     h('div', { class: 'pila' }, c.restaurantes.map((r) => h('a', { class: 'btn plato entre', href: '#explorar?q=' + encodeURIComponent(r.nombre) + '&max=2000' },
-      h('span', {}, h('h3', {}, r.nombre), h('span', { class: 'sub' }, r.horario)), h('span', { class: 'estado ' + (r.abierto ? 'ok' : 'mal') }, r.abierto ? 'Abierto' : 'Cerrado')))));
+      h('span', {}, h('h3', {}, r.nombre), h('span', { class: 'sub' }, r.horario), h('br'), h('span', { class: 'precio' }, `Desde ${dinero(Math.min(...c.platos.filter((p) => p.restauranteId === r.id).map(vigente)))}`)), h('span', { class: 'estado ' + (r.abierto ? 'ok' : 'mal') }, r.abierto ? 'Abierto' : 'Cerrado')))));
 }
 
 async function explorar(app, params) {
