@@ -228,4 +228,15 @@ button.restablecer{background:rgba(118,118,128,.14);color:var(--texto);border-ra
 [data-tema=oscuro] .segmento.deslizante::before{background:#4a4357}
 [data-tema=oscuro] .segmento button[aria-pressed=true]:not(.x){color:#fff}
 [data-tema=oscuro] .marca img{filter:drop-shadow(0 0 10px rgba(157,108,240,.45))}
+/* Calma visual: las fotos y logos de los locales van suaves para que mande el texto */
+.portada .foto{opacity:.78;filter:saturate(.68) contrast(.95)}
+.local-enlace:active .foto,.local-enlace:hover .foto{opacity:.95;filter:none}
+.locales .logo-local,.local .logo-local{filter:saturate(.6);border:1px solid rgba(60,60,67,.14);box-shadow:none}
+.portada{margin-bottom:12px}
+.locales{gap:32px}
+.oferta{background:rgba(255,255,255,.92);color:#b42318;font-weight:600}
+[data-tema=oscuro] .portada .foto{opacity:.7;filter:saturate(.6)}
+[data-tema=oscuro] .locales .logo-local,[data-tema=oscuro] .local .logo-local{opacity:.82;border-color:rgba(255,255,255,.14)}
+[data-tema=oscuro] .oferta{background:rgba(31,28,36,.9);color:#ff9d95}
+.cerrado .portada .foto{opacity:.55;filter:grayscale(.7)}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
