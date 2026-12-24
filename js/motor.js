@@ -594,7 +594,7 @@ function sembrarCatalogo_() {
       ['Lasaña', 'Pizza', 550, 'Al horno, con carne y queso.', '', []]]],
     ['r3', 'Sazón de Chone Demo', [['Encebollado manabita', 'Manabita', 350, 'Con albacora, yuca y chifles.', 'img/encebollado.jpg', []],
       ['Almuerzo completo', 'Almuerzos', 300, 'Sopa, segundo y jugo.', 'img/almuerzo.jpg', []],
-      ['Seco de gallina', 'Manabita', 450, 'Gallina criolla con arroz y maduro.', '', []]]],
+      ['Seco de gallina', 'Manabita', 450, 'Gallina criolla con arroz y maduro.', 'img/almuerzo.jpg', []]]],
     ['r4', 'Don Tocino Burger Demo', [['Doble tocino', 'Burgers', 550, 'Dos carnes, doble queso y tocino crocante.', 'img/doble-tocino.jpg', [queso, papas]],
       ['Combo Don Tocino', 'Burgers', 700, 'Doble tocino con papas fritas.', 'img/combo.jpg', [queso]],
       ['Tocino sencilla', 'Burgers', 350, 'Una carne, queso y tocino.', 'img/burger.jpg', [queso, papas]],
