@@ -101,8 +101,8 @@ input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--mora
 .total-final small{display:block;font-size:.85rem;opacity:.6}
 
 /* ---------- Movimiento: responde al tocar, entra y sale por el mismo camino ---------- */
-:root{--resorte:cubic-bezier(.32,.72,0,1);--rebote:cubic-bezier(.34,1.45,.5,1)}
-button,.btn{transition:transform .45s var(--rebote),opacity .2s,background .25s,box-shadow .25s,color .25s}
+:root{--resorte:cubic-bezier(.22,.9,.3,1);--rebote:cubic-bezier(.34,1.45,.5,1)}
+button,.btn{transition:transform .2s var(--rebote),opacity .12s,background .15s,color .15s}
 button:active,.btn:active{transform:scale(.95);transition-duration:.09s;transition-timing-function:ease-out;opacity:.9}
 button:disabled:active{transform:none}
 .plato:active{box-shadow:0 1px 3px rgba(33,21,54,.08)}
@@ -112,16 +112,13 @@ input,textarea,select{transition:border-color .2s,box-shadow .25s var(--resorte)
 input:not([type=range]):not([type=checkbox]):focus,textarea:focus{border-color:var(--morado);box-shadow:0 0 0 4px rgba(113,60,197,.14);outline:0}
 
 /* Pantallas: hacia dentro entra por la derecha, al volver por la izquierda */
-.entra:not(:empty){animation:aparece .45s var(--resorte) backwards}
+.entra:not(:empty){animation:aparece .2s var(--resorte) backwards}
 .entra.adentro:not(:empty){animation-name:desde-derecha}
 .entra.atras-nav:not(:empty){animation-name:desde-izquierda}
 .entra.quieta:not(:empty){animation-name:fundido}
-.entra .pila>*,.entra .rejilla>*,.entra .chips>*{animation:aparece .5s var(--resorte) backwards}
-.entra :is(.pila,.rejilla,.chips)>:nth-child(2){animation-delay:.04s}
-.entra :is(.pila,.rejilla,.chips)>:nth-child(3){animation-delay:.08s}
-.entra :is(.pila,.rejilla,.chips)>:nth-child(4){animation-delay:.12s}
-.entra :is(.pila,.rejilla,.chips)>:nth-child(n+5){animation-delay:.16s}
-
+.entra .rejilla>:nth-child(-n+4),.entra .chips>:nth-child(-n+4){animation:aparece .22s var(--resorte) backwards}
+/* Solo se dibuja lo que está en pantalla: las listas largas se sienten ligeras */
+a.plato{content-visibility:auto;contain-intrinsic-size:auto 104px}
 .barra svg{transition:transform .4s var(--rebote)}
 .barra a:active svg{transform:scale(.82);transition-duration:.09s}
 .barra a[aria-current=page] svg{animation:brinco .45s var(--rebote)}
@@ -130,22 +127,22 @@ input:not([type=range]):not([type=checkbox]):focus,textarea:focus{border-color:v
 .segmento.deslizante:has(button:last-child[aria-pressed=true])::before{transform:translateX(100%)}
 .segmento.deslizante button{position:relative}
 .segmento.deslizante button[aria-pressed=true]{background:transparent;box-shadow:none}
-.total-final strong{animation:brota .6s var(--resorte) backwards}
-.flotante{animation:sube .45s var(--resorte) backwards}
-.hoja{animation:desde-abajo .45s var(--resorte)}
-.velo{animation:fundido .3s ease-out}
-.aviso{animation:desde-arriba .45s var(--resorte)}
-.burbuja{animation:brota .4s var(--resorte);transform-origin:left bottom}
+.total-final strong{animation:brota .25s var(--resorte) backwards}
+.flotante{animation:sube .22s var(--resorte) backwards}
+.hoja{animation:desde-abajo .28s var(--resorte)}
+.velo{animation:fundido .18s ease-out}
+.aviso{animation:desde-arriba .25s var(--resorte)}
+.burbuja{animation:brota .2s var(--resorte);transform-origin:left bottom}
 .burbuja.mia{transform-origin:right bottom}
 .estrellas button[aria-pressed=true] svg{animation:brinco .4s var(--rebote)}
 
-@keyframes aparece{from{opacity:0;transform:translateY(14px)}}
-@keyframes desde-derecha{from{opacity:0;transform:translateX(36px)}}
-@keyframes desde-izquierda{from{opacity:0;transform:translateX(-36px)}}
+@keyframes aparece{from{opacity:0;transform:translateY(8px)}}
+@keyframes desde-derecha{from{opacity:0;transform:translateX(16px)}}
+@keyframes desde-izquierda{from{opacity:0;transform:translateX(-16px)}}
 @keyframes desde-abajo{from{transform:translateY(100%)}}
 @keyframes desde-arriba{from{opacity:0;transform:translateY(-24px) scale(.96)}}
 @keyframes fundido{from{opacity:0}}
-@keyframes brota{from{opacity:0;transform:scale(.9);filter:blur(6px)}}
+@keyframes brota{from{opacity:0;transform:scale(.94)}}
 @keyframes brinco{45%{transform:scale(1.22)}}
 /* Letrero: aparece con rebote y se menea un momento cada pocos segundos */
 .marca img{transform-origin:40% 80%;animation:letrero-entra .7s var(--rebote) backwards,letrero-menea 4.5s ease-in-out 1.2s infinite}

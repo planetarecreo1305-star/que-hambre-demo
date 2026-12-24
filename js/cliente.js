@@ -60,7 +60,7 @@ function chat(app) {
     if (!t) return;
     entrada.value = '';
     decir(t, true);
-    setTimeout(() => responder(t), 350);
+    setTimeout(() => responder(t), 120);
   };
   app.append(h('div', { class: 'entre' }, marca(), h('a', { class: 'btn plano', href: '#inicio' }, 'Ir al menú')),
     h('img', { class: 'logo', src: 'img/logo.png', alt: 'qué hambre! Directo a tu puerta', width: 150, height: 150 }),
@@ -94,6 +94,10 @@ async function inicio(app) {
 async function explorar(app, params) {
   Object.assign(filtro, { texto: params.get('q') ?? '', categoria: params.get('c') ?? '', maximo: Number(params.get('max')) || filtro.maximo });
   const c = await traerCatalogo();
+  const filas = new Map(); // cada tarjeta se crea una sola vez y se reutiliza
+  const fila = (p) => filas.get(p.id) || filas.set(p.id, filaPlato(p)).get(p.id);
+  let cuadro = 0;
+  const despues = () => { cancelAnimationFrame(cuadro); tope.replaceChildren(cifra(filtro.maximo)); cuadro = requestAnimationFrame(() => pintarLista()); };
   const lista = h('div', { class: 'pila' }), cuenta = h('p', { class: 'sub', role: 'status' }), tope = h('b', { class: 'precio' });
   const pintarLista = () => {
     const r = c.platos.filter((p) => coincide(p, filtro.texto)
@@ -102,7 +106,7 @@ async function explorar(app, params) {
       .sort((a, b) => libre(b) - libre(a) || vigente(a) - vigente(b));
     tope.replaceChildren(cifra(filtro.maximo));
     cuenta.textContent = r.length === 1 ? '1 opción' : `${r.length} opciones`;
-    lista.replaceChildren(...(r.length ? r.map(filaPlato) : [vacio('Nada con ese presupuesto. Sube el máximo o cambia la búsqueda.')]));
+    lista.replaceChildren(...(r.length ? r.map(fila) : [vacio('Nada con ese presupuesto. Sube el máximo o cambia la búsqueda.')]));
   };
   const modo = (conEnvio, texto) => h('button', { type: 'button', 'aria-pressed': String(filtro.conEnvio === conEnvio), onclick: (e) => {
     filtro.conEnvio = conEnvio;
@@ -113,7 +117,7 @@ async function explorar(app, params) {
     h('input', { type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar platos o restaurantes', value: filtro.texto, oninput: (e) => { filtro.texto = e.target.value; pintarLista(); } }),
     h('div', { class: 'carta pila presupuesto', style: 'margin:12px 0' },
       h('div', { class: 'entre' }, h('span', {}, 'Presupuesto máximo'), tope),
-      h('input', { type: 'range', min: 200, max: 3500, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); pintarLista(); } }),
+      h('input', { type: 'range', min: 200, max: 3500, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); despues(); } }),
       h('div', { class: 'segmento deslizante' }, modo(false, 'Solo plato'), modo(true, 'Con envío'))),
     cuenta, h('br'), lista);
   pintarLista();
@@ -374,7 +378,7 @@ async function ruta() {
   scrollTo(0, 0);
   try { await (vistas[actual] || inicio)(caja); } catch (e) { caja.append(vacio(e.message, h('button', { type: 'button', onclick: ruta }, 'Reintentar'))); }
   // Solo la primera vez: las actualizaciones automáticas no deben volver a animarse.
-  setTimeout(() => caja.classList.remove('entra'), 900);
+  setTimeout(() => caja.classList.remove('entra'), 400);
 }
 addEventListener('hashchange', ruta);
 ruta();
