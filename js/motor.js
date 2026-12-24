@@ -767,7 +767,29 @@ function sembrarCatalogo_() {
       ['Gaseosa', 'Bebidas', 150, 'Natural.', 'img/marea-bebidas.jpg', []],
       ['Ceviche + bebida', 'Mariscos', 1000, 'Combo.', 'img/marea-combo.jpg', []],
       ['Pescado frito + bebida', 'Mariscos', 1050, 'Combo.', 'img/marea-combo.jpg', []],
-      ['Mariscada para compartir', 'Mariscos', 2699, 'Combo.', 'img/marea-combo.jpg', []]]]
+      ['Mariscada para compartir', 'Mariscos', 2699, 'Combo.', 'img/marea-combo.jpg', []]]],
+    ['r20', 'Casa Agave Demo', [
+      ['Tacos al pastor', 'Tacos', 550, '3 unidades.', 'img/agave-tacos.jpg', []],
+      ['Tacos de carne asada', 'Tacos', 650, '3 unidades.', 'img/agave-tacos.jpg', []],
+      ['Tacos de pollo al chipotle', 'Tacos', 550, '3 unidades.', 'img/agave-tacos.jpg', []],
+      ['Tacos de birria', 'Tacos', 700, '3 unidades.', 'img/agave-tacos.jpg', []],
+      ['Tacos de carnitas', 'Tacos', 600, '3 unidades.', 'img/agave-tacos.jpg', []],
+      ['Burrito de res', 'Mexicana', 750, 'Hecho al momento.', 'img/agave-burritos.jpg', []],
+      ['Burrito de pollo', 'Mexicana', 650, 'Hecho al momento.', 'img/agave-burritos.jpg', []],
+      ['Quesadilla de queso', 'Mexicana', 500, 'Hecho al momento.', 'img/agave-burritos.jpg', []],
+      ['Quesadilla de carne', 'Mexicana', 650, 'Hecho al momento.', 'img/agave-burritos.jpg', []],
+      ['Nachos con guacamole', 'Mexicana', 550, 'Especialidad de la casa.', 'img/agave-especial.jpg', []],
+      ['Enchiladas rojas', 'Mexicana', 750, 'Especialidad de la casa.', 'img/agave-especial.jpg', []],
+      ['Chilaquiles', 'Mexicana', 650, 'Especialidad de la casa.', 'img/agave-especial.jpg', []],
+      ['Fajitas mixtas', 'Mexicana', 950, 'Especialidad de la casa.', 'img/agave-especial.jpg', []],
+      ['Elote mexicano', 'Mexicana', 350, 'Especialidad de la casa.', 'img/agave-especial.jpg', []],
+      ['Agua de horchata', 'Bebidas', 250, 'Bien fría.', 'img/agave-bebidas.jpg', []],
+      ['Agua de jamaica', 'Bebidas', 250, 'Bien fría.', 'img/agave-bebidas.jpg', []],
+      ['Limonada', 'Bebidas', 200, 'Bien fría.', 'img/agave-bebidas.jpg', []],
+      ['Gaseosa', 'Bebidas', 150, 'Bien fría.', 'img/agave-bebidas.jpg', []],
+      ['3 tacos + bebida', 'Tacos', 750, 'Combo.', 'img/agave-combo.jpg', []],
+      ['Burrito + nachos + bebida', 'Tacos', 1199, 'Combo.', 'img/agave-combo.jpg', []],
+      ['Fiesta Mexicana: 6 tacos + 2 bebidas', 'Tacos', 1599, 'Combo.', 'img/agave-combo.jpg', []]]]
   ];
   locales.forEach(function (l) {
     agregar_('RESTAURANTES', { id: l[0], nombre: l[1], telefono: '', direccion: 'Chone, centro', horario: '10:00–22:00', abierto: true, premio: 'mitad' });
