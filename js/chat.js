@@ -1,4 +1,4 @@
-const ANTOJOS = ['hamburguesa', 'burger', 'pizza', 'pollo', 'almuerzo', 'encebollado', 'seco', 'lasana', 'sushi', 'churros', 'postre', 'helado', 'torta', 'ceviche', 'chaulafan', 'parrillada', 'cafe', 'batido', 'taco'];
+const ANTOJOS = ['hamburguesa', 'burger', 'pizza', 'pollo', 'almuerzo', 'encebollado', 'seco', 'lasana', 'sushi', 'churros', 'postre', 'helado', 'torta', 'ceviche', 'chaulafan', 'parrillada', 'cafe', 'batido', 'taco', 'crepe', 'waffle'];
 
 export function interpretar(mensaje) {
   const t = String(mensaje).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();

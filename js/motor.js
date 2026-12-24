@@ -658,7 +658,29 @@ function sembrarCatalogo_() {
     ['r14', 'Taquería La Choza Demo', [['Tres tacos de carne', 'Tacos', 400, 'Con salsa y limón.', 'img/taco.svg', []],
       ['Tres tacos de pollo', 'Tacos', 375, 'Con guacamole.', 'img/taco.svg', []],
       ['Burrito grande', 'Tacos', 525, 'Carne, arroz y fréjol.', 'img/taco.svg', []],
-      ['Nachos para compartir', 'Tacos', 600, 'Con queso fundido.', 'img/taco.svg', []]]]
+      ['Nachos para compartir', 'Tacos', 600, 'Con queso fundido.', 'img/taco.svg', []]]],
+    ['r15', 'Maison Crêpes Demo', [
+      ['Crepe Nutella y fresas', 'Crepes', 550, 'Crepe dulce.', 'img/maison-portada.jpg', []],
+      ['Crepe banana y chocolate', 'Crepes', 450, 'Crepe dulce.', 'img/maison-dulce.jpg', []],
+      ['Crepe dulce de leche', 'Crepes', 450, 'Crepe dulce.', 'img/maison-dulce.jpg', []],
+      ['Crepe frutos rojos', 'Crepes', 550, 'Crepe dulce.', 'img/maison-dulce.jpg', []],
+      ['Crepe Maison', 'Crepes', 650, 'La especialidad dulce de la casa.', 'img/maison-dulce.jpg', []],
+      ['Crepe pollo y champiñones', 'Crepes', 650, 'Crepe salado.', 'img/maison-salado.jpg', []],
+      ['Crepe jamón y queso', 'Crepes', 550, 'Crepe salado.', 'img/maison-salado.jpg', []],
+      ['Crepe caprese', 'Crepes', 600, 'Crepe salado.', 'img/maison-salado.jpg', []],
+      ['Crepe pollo BBQ', 'Crepes', 650, 'Crepe salado.', 'img/maison-salado.jpg', []],
+      ['Crepe mediterráneo', 'Crepes', 700, 'Crepe salado.', 'img/maison-salado.jpg', []],
+      ['Waffle clásico con miel', 'Waffles', 400, 'Recién hecho.', 'img/maison-waffle.jpg', []],
+      ['Waffle Nutella y fresas', 'Waffles', 550, 'Recién hecho.', 'img/maison-waffle.jpg', []],
+      ['Waffle con helado', 'Waffles', 600, 'Con una bola de helado.', 'img/maison-waffle.jpg', []],
+      ['Espresso', 'Bebidas', 175, 'Café corto.', 'img/maison-cafe.jpg', []],
+      ['Cappuccino', 'Bebidas', 250, 'Con espuma de leche.', 'img/maison-cafe.jpg', []],
+      ['Chocolate caliente', 'Bebidas', 300, 'Cremoso.', 'img/maison-cafe.jpg', []],
+      ['Frappé de vainilla', 'Bebidas', 350, 'Bien frío.', '', []],
+      ['Limonada de hierbabuena', 'Bebidas', 250, 'Bien fría.', '', []],
+      ['Crepe dulce + café', 'Crepes', 650, 'Combo.', 'img/maison-combo.jpg', []],
+      ['Crepe salado + bebida', 'Crepes', 850, 'Combo.', 'img/maison-combo.jpg', []],
+      ['Dúo Maison', 'Crepes', 1499, '2 crepes y 2 bebidas.', 'img/maison-combo.jpg', []]]]
   ];
   locales.forEach(function (l) {
     agregar_('RESTAURANTES', { id: l[0], nombre: l[1], telefono: '', direccion: 'Chone, centro', horario: '10:00–22:00', abierto: true, premio: 'mitad' });
