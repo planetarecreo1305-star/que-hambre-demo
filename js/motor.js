@@ -680,7 +680,29 @@ function sembrarCatalogo_() {
       ['Limonada de hierbabuena', 'Bebidas', 250, 'Bien fría.', '', []],
       ['Crepe dulce + café', 'Crepes', 650, 'Combo.', 'img/maison-combo.jpg', []],
       ['Crepe salado + bebida', 'Crepes', 850, 'Combo.', 'img/maison-combo.jpg', []],
-      ['Dúo Maison', 'Crepes', 1499, '2 crepes y 2 bebidas.', 'img/maison-combo.jpg', []]]]
+      ['Dúo Maison', 'Crepes', 1499, '2 crepes y 2 bebidas.', 'img/maison-combo.jpg', []]]],
+    ['r16', 'Brasa Burger Demo', [
+      ['Classic Burger', 'Burgers', 550, 'Hamburguesa clásica.', 'img/brasa-clasicas.jpg', []],
+      ['Cheeseburger', 'Burgers', 600, 'Con queso cheddar.', 'img/brasa-clasicas.jpg', []],
+      ['Bacon Burger', 'Burgers', 700, 'Con tocino crocante.', 'img/brasa-clasicas.jpg', []],
+      ['Double Smash', 'Burgers', 850, 'Doble carne.', 'img/brasa-clasicas.jpg', []],
+      ['Crispy Chicken', 'Burgers', 650, 'De pollo crocante.', 'img/brasa-clasicas.jpg', []],
+      ['La Brasa', 'Burgers', 850, 'La especialidad de la casa.', 'img/brasa-portada.jpg', []],
+      ['BBQ Smokehouse', 'Burgers', 900, 'Gourmet, con salsa BBQ.', 'img/brasa-portada.jpg', []],
+      ['Mushroom Swiss', 'Burgers', 800, 'Con champiñones y queso suizo.', 'img/brasa-gourmet.jpg', []],
+      ['Truffle Burger', 'Burgers', 950, 'Gourmet, con trufa.', 'img/brasa-gourmet.jpg', []],
+      ['Veggie Burger', 'Burgers', 700, 'Sin carne.', 'img/brasa-gourmet.jpg', []],
+      ['Papas clásicas', 'Acompañantes', 250, 'Crocantes.', 'img/brasa-papas.jpg', []],
+      ['Papas con cheddar y bacon', 'Acompañantes', 450, 'Para compartir.', 'img/brasa-papas.jpg', []],
+      ['Aros de cebolla', 'Acompañantes', 350, 'Apanados.', 'img/brasa-papas.jpg', []],
+      ['Nuggets de pollo', 'Acompañantes', 400, 'Con salsa.', '', []],
+      ['Gaseosa', 'Bebidas', 150, 'Personal.', '', []],
+      ['Limonada artesanal', 'Bebidas', 250, 'Bien fría.', 'img/brasa-bebidas.jpg', []],
+      ['Maracuyá frozen', 'Bebidas', 300, 'Granizado.', '', []],
+      ['Milkshake de chocolate', 'Bebidas', 400, 'Con crema.', 'img/brasa-bebidas.jpg', []],
+      ['Classic + papas + bebida', 'Burgers', 850, 'Combo.', 'img/brasa-combo.jpg', []],
+      ['Double Smash + papas + bebida', 'Burgers', 1150, 'Combo.', 'img/brasa-combo.jpg', []],
+      ['Dúo Brasa', 'Burgers', 1999, '2 burgers, 2 papas y 2 bebidas.', 'img/brasa-combo.jpg', []]]]
   ];
   locales.forEach(function (l) {
     agregar_('RESTAURANTES', { id: l[0], nombre: l[1], telefono: '', direccion: 'Chone, centro', horario: '10:00–22:00', abierto: true, premio: 'mitad' });
