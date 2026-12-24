@@ -9,7 +9,7 @@ const guardar = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const perfil = () => leer('qh_perfil', {});
 const carrito = () => leer('qh_carrito', []);
 const misPedidos = () => leer('qh_pedidos', []);
-const filtro = { texto: '', categoria: '', maximo: 2000, conEnvio: false };
+const filtro = { texto: '', categoria: '', maximo: 3500, conEnvio: false };
 let catalogo = null, detener = null;
 
 const vigente = (p) => (p.promoActiva && p.precioPromo > 0 && p.precioPromo < p.precio ? p.precioPromo : p.precio);
@@ -51,7 +51,7 @@ function chat(app) {
       return decir(saludo(t.slice(0, 60), false), false, ordenar());
     }
     const q = interpretar(t);
-    const ruta = `#explorar?q=${encodeURIComponent(q.texto)}&max=${q.maximo || 2000}`;
+    const ruta = `#explorar?q=${encodeURIComponent(q.texto)}&max=${q.maximo || 3500}`;
     decir('¡Excelente! Abre el menú y elige tu favorita.', false, ordenar(ruta, q.texto ? `Ver ${q.texto}` : 'Ver el menú'));
   };
   const enviar = (e) => {
@@ -73,13 +73,13 @@ async function inicio(app) {
   const c = await traerCatalogo();
   const categorias = [...new Set(c.platos.map((p) => p.categoria))];
   const buscar = h('input', { type: 'search', 'aria-label': 'Buscar platos o restaurantes', placeholder: 'Buscar platos o restaurantes',
-    onchange: (e) => { location.hash = '#explorar?q=' + encodeURIComponent(e.target.value) + '&max=2000'; } });
+    onchange: (e) => { location.hash = '#explorar?q=' + encodeURIComponent(e.target.value) + '&max=3500'; } });
   const promos = c.platos.filter((p) => libre(p) && vigente(p) < p.precio);
   app.append(
     h('div', { class: 'entre' }, marca(), h('strong', { class: 'sub' }, 'Chone')),
     h('p', { class: 'sub entrega' }, `ENTREGAR EN · ${perfil().direccion || 'Mi domicilio'}`),
     h('h1', {}, '¿Qué te apetece hoy?'), h('br'), buscar, h('br'), h('br'),
-    h('div', { class: 'chips' }, categorias.map((cat) => h('a', { class: 'btn chip', href: '#explorar?c=' + encodeURIComponent(cat) + '&max=2000' }, cat))),
+    h('div', { class: 'chips' }, categorias.map((cat) => h('a', { class: 'btn chip', href: '#explorar?c=' + encodeURIComponent(cat) + '&max=3500' }, cat))),
     h('a', { class: 'btn ancho-total banner', href: '#premios', style: 'display:block' },
       h('small', {}, 'HAMBRE CLUB'), h('h2', { style: 'margin:4px 0' }, 'La sexta tiene premio.'), h('span', {}, '5 compras en tu restaurante favorito')),
     promos.length ? h('div', {}, h('h2', {}, 'Ofertas de hoy'), h('div', { class: 'pila' }, promos.map(filaPlato))) : '',
@@ -87,7 +87,7 @@ async function inicio(app) {
     h('div', { class: 'rejilla' }, c.platos.filter(libre).slice(0, 6).map((p) =>
       h('a', { class: 'btn plato vert', href: '#plato/' + p.id }, foto(p, 'foto'), h('h3', {}, p.nombre), h('span', { class: 'sub' }, p.restaurante), h('br'), precio(p)))),
     h('h2', {}, 'Restaurantes'),
-    h('div', { class: 'pila' }, c.restaurantes.map((r) => h('a', { class: 'btn plato entre', href: '#explorar?q=' + encodeURIComponent(r.nombre) + '&max=2000' },
+    h('div', { class: 'pila' }, c.restaurantes.map((r) => h('a', { class: 'btn plato entre', href: '#explorar?q=' + encodeURIComponent(r.nombre) + '&max=3500' },
       h('span', {}, h('h3', {}, r.nombre), h('span', { class: 'sub' }, r.horario), h('br'), h('span', { class: 'precio' }, `Desde ${dinero(Math.min(...c.platos.filter((p) => p.restauranteId === r.id).map(vigente)))}`)), h('span', { class: 'estado ' + (r.abierto ? 'ok' : 'mal') }, r.abierto ? 'Abierto' : 'Cerrado')))));
 }
 
@@ -113,7 +113,7 @@ async function explorar(app, params) {
     h('input', { type: 'search', 'aria-label': 'Buscar', placeholder: 'Buscar platos o restaurantes', value: filtro.texto, oninput: (e) => { filtro.texto = e.target.value; pintarLista(); } }),
     h('div', { class: 'carta pila presupuesto', style: 'margin:12px 0' },
       h('div', { class: 'entre' }, h('span', {}, 'Presupuesto máximo'), tope),
-      h('input', { type: 'range', min: 200, max: 2000, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); pintarLista(); } }),
+      h('input', { type: 'range', min: 200, max: 3500, step: 50, value: filtro.maximo, 'aria-label': 'Presupuesto máximo en centavos', oninput: (e) => { filtro.maximo = Number(e.target.value); pintarLista(); } }),
       h('div', { class: 'segmento deslizante' }, modo(false, 'Solo plato'), modo(true, 'Con envío'))),
     cuenta, h('br'), lista);
   pintarLista();
