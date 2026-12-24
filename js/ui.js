@@ -114,6 +114,12 @@ export function cifra(centavos) {
     h('small', {}, '$'), entero, h('small', {}, '.' + decimales));
 }
 
+// Logo del restaurante. Los de las cartas son .png; un local nuevo sin logo muestra su inicial.
+const CON_CARTA = ['r7', 'r15', 'r16', 'r17', 'r18', 'r19', 'r20'];
+export const logo = (id, nombre, clase = '') => (/^r([1-9]|1\d|20)$/.test(id)
+  ? h('img', { class: 'logo-local ' + clase, src: `img/logos/${id}.${CON_CARTA.includes(id) ? 'png' : 'svg'}`, alt: '', loading: 'lazy', width: 48, height: 48 })
+  : h('span', { class: 'logo-local ' + clase, 'aria-hidden': 'true' }, String(nombre || '?').charAt(0).toUpperCase()));
+
 export const insignia = (estado) => h('span', { class: 'estado' + (estado === 'entregado' ? ' ok' : ['rechazado', 'cancelado'].includes(estado) ? ' mal' : '') }, ESTADOS[estado]);
 
 // iPhone solo aplica el estado "presionado" si hay un escucha de toque.

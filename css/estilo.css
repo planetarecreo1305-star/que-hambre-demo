@@ -148,6 +148,10 @@ a.plato{content-visibility:auto;contain-intrinsic-size:auto 104px}
 .marca img{transform-origin:40% 80%;animation:letrero-entra .7s var(--rebote) backwards,letrero-menea 4.5s ease-in-out 1.2s infinite}
 @keyframes letrero-entra{from{opacity:0;transform:scale(.6) rotate(-6deg)}}
 @keyframes letrero-menea{0%,70%,100%{transform:none}75%{transform:scale(1.07) rotate(-3deg)}81%{transform:scale(1.04) rotate(2.5deg)}87%{transform:rotate(-1.5deg)}93%{transform:rotate(.5deg)}}
+/* Logos: cuadrado de esquinas redondas con borde rojo */
+.logo-local{flex:0 0 56px;width:56px;height:56px;border-radius:16px;border:1.5px solid #9d1019;box-shadow:0 2px 8px rgba(157,16,25,.14);background:#fbf4f2;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#9d1019}
+.logo-local.chico{flex-basis:26px;width:26px;height:26px;border-radius:8px;border-width:1px;box-shadow:none;font-size:.75rem}
+.local{display:flex;align-items:center;gap:8px}
 /* Cifras grandes estilo Apple */
 .cifra{display:inline-flex;align-items:flex-start;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,sans-serif;font-weight:600;letter-spacing:-.035em;line-height:1;font-variant-numeric:tabular-nums}
 .cifra small{display:inline;font-size:.45em;font-weight:600;letter-spacing:0;margin-top:.14em;opacity:1}

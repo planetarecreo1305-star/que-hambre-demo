@@ -460,7 +460,7 @@ function resumenPedido_(p) {
 
 function verPedido_(d) {
   var p = pedidoCliente_(d), r = resumenPedido_(p);
-  r.cliente = p.cliente; r.direccion = p.direccion; r.calificado = p.calificado;
+  r.restauranteId = p.restauranteId; r.cliente = p.cliente; r.direccion = p.direccion; r.calificado = p.calificado;
   r.restaurante = buscar_('RESTAURANTES', p.restauranteId).nombre;
   if (p.repartidorId) r.repartidor = buscar_('USUARIOS', p.repartidorId).nombre;
   if (p.estado === 'por_pagar') r.banco = config_('banco');

@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { interpretar, saludo, coincide } from './chat.js';
 import { pintar } from './qr.js';
-import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia, cifra } from './ui.js';
+import { h, marca, icono, dinero, aviso, boton, campo, foto, esqueleto, barra, cada, prepararArchivo, ESTADOS, insignia, cifra, logo } from './ui.js';
 
 const raiz = document.getElementById('app');
 const leer = (k, v) => { try { return JSON.parse(localStorage.getItem(k)) ?? v; } catch { return v; } };
@@ -25,7 +25,7 @@ const motivoNo = (p) => (!p.abierto ? 'Cerrado' : 'Agotado');
 function filaPlato(p) {
   return h('a', { class: 'btn plato' + (libre(p) ? '' : ' apagado'), href: '#plato/' + p.id },
     foto(p, 'mini'),
-    h('span', { class: 'crece' }, h('h3', {}, p.nombre), h('span', { class: 'sub' }, p.restaurante), h('br'),
+    h('span', { class: 'crece' }, h('h3', {}, p.nombre), h('span', { class: 'sub local' }, logo(p.restauranteId, p.restaurante, 'chico'), p.restaurante),
       libre(p) ? precio(p) : h('span', { class: 'estado mal' }, motivoNo(p))));
 }
 const vacio = (texto, accion) => h('div', { class: 'vacio pila' }, h('p', {}, texto), accion);
@@ -85,10 +85,10 @@ async function inicio(app) {
     promos.length ? h('div', {}, h('h2', {}, 'Ofertas de hoy'), h('div', { class: 'pila' }, promos.map(filaPlato))) : '',
     h('h2', {}, 'Populares en Chone'),
     h('div', { class: 'rejilla' }, c.platos.filter(libre).slice(0, 6).map((p) =>
-      h('a', { class: 'btn plato vert', href: '#plato/' + p.id }, foto(p, 'foto'), h('h3', {}, p.nombre), h('span', { class: 'sub' }, p.restaurante), h('br'), precio(p)))),
+      h('a', { class: 'btn plato vert', href: '#plato/' + p.id }, foto(p, 'foto'), h('h3', {}, p.nombre), h('span', { class: 'sub local' }, logo(p.restauranteId, p.restaurante, 'chico'), p.restaurante), precio(p)))),
     h('h2', {}, 'Restaurantes'),
     h('div', { class: 'pila' }, c.restaurantes.map((r) => h('a', { class: 'btn plato entre', href: '#explorar?q=' + encodeURIComponent(r.nombre) + '&max=3500' },
-      h('span', {}, h('h3', {}, r.nombre), h('span', { class: 'sub' }, r.horario), h('br'), h('span', { class: 'precio' }, `Desde ${dinero(Math.min(...c.platos.filter((p) => p.restauranteId === r.id).map(vigente)))}`)), h('span', { class: 'estado ' + (r.abierto ? 'ok' : 'mal') }, r.abierto ? 'Abierto' : 'Cerrado')))));
+      logo(r.id, r.nombre), h('span', { class: 'crece' }, h('h3', {}, r.nombre), h('span', { class: 'sub' }, r.horario), h('br'), h('span', { class: 'precio' }, `Desde ${dinero(Math.min(...c.platos.filter((p) => p.restauranteId === r.id).map(vigente)))}`)), h('span', { class: 'estado ' + (r.abierto ? 'ok' : 'mal') }, r.abierto ? 'Abierto' : 'Cerrado')))));
 }
 
 async function explorar(app, params) {
@@ -146,7 +146,7 @@ async function detalle(app, id) {
     location.hash = '#carrito';
   };
   app.append(cabecera(p.nombre, '#explorar'), h('br'), foto(p, 'foto'),
-    h('div', { class: 'entre', style: 'margin-top:12px' }, h('span', { class: 'sub' }, p.restaurante), precio(p)),
+    h('div', { class: 'entre', style: 'margin-top:12px' }, h('span', { class: 'sub local' }, logo(p.restauranteId, p.restaurante), p.restaurante), precio(p)),
     h('p', {}, p.descripcion),
     casillas.length ? h('div', {}, h('h2', {}, 'Personaliza tu pedido'), h('div', { class: 'carta' }, casillas.map((k) =>
       h('label', { class: 'opcion' }, h('span', {}, `${k.x.nombre} +${dinero(k.x.precio)}`), k.el)))) : '',
@@ -275,7 +275,7 @@ async function seguimiento(app, id, enlaceUrl) {
     if (p.retiro) { orden.splice(5, 1); textos.splice(4, 2, 'Listo para retirar'); textos[textos.length - 1] = 'Retirado'; }
     const i = orden.indexOf(p.estado);
     const r = [h('div', { class: 'carta pila' }, h('div', { class: 'entre' }, h('h2', { style: 'margin:0' }, ESTADOS[p.estado])),
-      h('p', { class: 'sub' }, `${p.restaurante} · #${p.id.slice(0, 6).toUpperCase()}`),
+      h('p', { class: 'sub local' }, logo(p.restauranteId, p.restaurante), `${p.restaurante} · #${p.id.slice(0, 6).toUpperCase()}`),
       p.motivo && h('p', { class: 'estado mal' }, p.motivo),
       p.repartidor && h('p', {}, `Repartidor: ${p.repartidor}`))];
     if (p.estado === 'por_pagar') r.push(pago(p));
@@ -336,7 +336,7 @@ async function pedidos(app) {
   if (!lista.length) return app.append(vacio('Aún no has pedido.', irA('Ver el menú', '#explorar')));
   const vistos = await Promise.all(lista.slice(0, 8).map((a) => api('verPedido', a).catch(() => null)));
   app.append(h('div', { class: 'pila' }, vistos.filter(Boolean).map((p) => h('a', { class: 'btn plato entre', href: '#pedido/' + p.id },
-    h('span', {}, h('h3', {}, p.restaurante), h('span', { class: 'sub' }, `#${p.id.slice(0, 6).toUpperCase()} · ${dinero(p.total)}`)), insignia(p.estado)))));
+    logo(p.restauranteId, p.restaurante), h('span', { class: 'crece' }, h('h3', {}, p.restaurante), h('span', { class: 'sub' }, `#${p.id.slice(0, 6).toUpperCase()} · ${dinero(p.total)}`)), insignia(p.estado)))));
 }
 
 async function premios(app) {
@@ -345,7 +345,7 @@ async function premios(app) {
   if (!ultimo || !tel) return app.append(vacio('Haz tu primer pedido para empezar a sumar.', irA('Ver el menú', '#explorar')));
   const r = await api('misPremios', { telefono: tel, enlace: ultimo.enlace });
   if (!r.length) return app.append(vacio('Tu primer sello llega cuando recibas un pedido.'));
-  app.append(h('div', { class: 'pila' }, r.map((x) => h('div', { class: 'carta pila' }, h('div', { class: 'entre' }, h('h3', {}, x.nombre), h('span', { class: 'sub' }, `${x.compras} de 5`)),
+  app.append(h('div', { class: 'pila' }, r.map((x) => h('div', { class: 'carta pila' }, h('div', { class: 'entre' }, h('h3', { class: 'local' }, logo(x.restauranteId, x.nombre), x.nombre), h('span', { class: 'sub' }, `${x.compras} de 5`)),
     h('div', { class: 'sellos', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6].map((n) => h('span', { class: 'sello' + (n <= x.compras ? ' lleno' : '') }, n === 6 ? icono('premio', 20) : String(n)))),
     h('p', { class: 'sub' }, x.compras >= 5 ? '¡Tu premio se aplica en el próximo pedido!' : `Premio: ${x.premio === 'gratis' ? 'gratis' : '50 % de descuento'} en la sexta.`)))));
 }
